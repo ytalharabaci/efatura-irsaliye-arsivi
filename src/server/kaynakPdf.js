@@ -8,6 +8,8 @@ const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || path.join(PROJECT_ROOT
 // Silinen belgelerin PDF'i burada 30 gün bekler, sonra kalıcı silinir.
 const SILINEN_DIR = path.join(path.dirname(UPLOAD_DIR), 'silinenler');
 const BEKLEME_GUNU = 30;
+// Fiş fotoğrafları da PDF'ler gibi saklanır, yedeklenir ve silinir.
+const KAYNAK_RE = /\.(?:pdf|jpg|png|webp)$/i;
 
 /**
  * Belgenin kaynak_dosya değerinden diskteki PDF'i bulur; yoksa null.
@@ -16,7 +18,7 @@ const BEKLEME_GUNU = 30;
  * kaynak_dosya yalnız ingest tarafından yazılır, panelden değiştirilemez.
  */
 function kaynakPdfYolu(kaynak_dosya) {
-  if (!kaynak_dosya || !/\.pdf$/i.test(kaynak_dosya)) return null;
+  if (!kaynak_dosya || !KAYNAK_RE.test(kaynak_dosya)) return null;
   const kokler = [PROJECT_ROOT, process.cwd()];
   if (process.env.SystemRoot) kokler.push(path.join(process.env.SystemRoot, 'System32'));
   for (const kok of kokler) {
@@ -38,7 +40,7 @@ function silinenleriTemizle() {
   for (const ad of adlar) {
     const yol = path.join(SILINEN_DIR, ad);
     try {
-      if (/\.pdf$/i.test(ad) && Date.now() - fs.statSync(yol).mtimeMs > BEKLEME_GUNU * 864e5) fs.unlinkSync(yol);
+      if (KAYNAK_RE.test(ad) && Date.now() - fs.statSync(yol).mtimeMs > BEKLEME_GUNU * 864e5) fs.unlinkSync(yol);
     } catch (err) { console.error(`Silinmiş PDF temizlenemedi: ${ad}: ${err.message}`); }
   }
 }
@@ -65,4 +67,4 @@ function sahipsizPdfiTasi(db, kaynak_dosya) {
   }
 }
 
-module.exports = { kaynakPdfYolu, yuklemeKlasorunde, sahipsizPdfiTasi, silinenleriTemizle, UPLOAD_DIR, SILINEN_DIR };
+module.exports = { KAYNAK_RE, kaynakPdfYolu, yuklemeKlasorunde, sahipsizPdfiTasi, silinenleriTemizle, UPLOAD_DIR, SILINEN_DIR };

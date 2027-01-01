@@ -219,6 +219,8 @@ body.modal-acik { overflow: hidden; }
 #pdf-panel { position: sticky; top: 0; height: calc(100vh - 2 * var(--bosluk) - 20px); display: flex; flex-direction: column; gap: 6px; align-self: start; }
 #pdf-panel.hidden { display: none; }
 #pdf-panel iframe { flex: 1; width: 100%; border: 1px solid #ccc; border-radius: 4px; background: #f5f5f5; }
+#pdf-panel .kaynak-resim { flex: 1; min-height: 0; overflow: auto; border: 1px solid #ccc; border-radius: 4px; background: #f5f5f5; }
+#pdf-panel .kaynak-resim img { display: block; width: 100%; }
 #pdf-panel a { font-size: 12px; }
 
 .detail-section-title { font-size: 13px; font-weight: 600; color: #1a56a0; margin: 16px 0 8px; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }

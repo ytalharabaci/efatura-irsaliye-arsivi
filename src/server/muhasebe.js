@@ -36,17 +36,21 @@ function firmaSql(kolon, vknler) {
     : { sql: '0', params: [] };
 }
 
-/** Faturaları firmaya göre yönleriyle getirir; hesaba girmeyenleri ayırır. */
-function faturalariGetir(db, { firma_vkn }, { baslangic, bitis } = {}) {
+/**
+ * Faturaları firmaya göre yönleriyle getirir; hesaba girmeyenleri ayırır.
+ * fisler:true yazar kasa fişlerini alış olarak ekler (fişte alıcı yazmaz). Peşin
+ * ödendiklerinden cariye, KDV belgesi olmayan kart slipleri hiçbirine girmez.
+ */
+function faturalariGetir(db, { firma_vkn }, { baslangic, bitis, fisler = false } = {}) {
   const satici = firmaSql('s.vkn_tckn', firma_vkn);
   const alici = firmaSql('a.vkn_tckn', firma_vkn);
-  const kosul = ["d.belge_tipi = 'FATURA'"];
+  const kosul = [fisler ? "d.belge_tipi IN ('FATURA', 'FIS')" : "d.belge_tipi = 'FATURA'"];
   const params = [];
   // Tarihsiz belge dönemi bilinmediğinden elenmez, "hesaba katılmayan"da görünür.
   if (baslangic) { kosul.push('(d.duzenleme_tarihi IS NULL OR d.duzenleme_tarihi >= ?)'); params.push(baslangic); }
   if (bitis) { kosul.push('(d.duzenleme_tarihi IS NULL OR d.duzenleme_tarihi <= ?)'); params.push(bitis); }
   const satirlar = db.prepare(`
-    SELECT d.id, d.belge_no, d.duzenleme_tarihi, d.fatura_tipi, d.satici_id, d.alici_id, d.mal_hizmet_toplam_tutari,
+    SELECT d.id, d.belge_tipi, d.belge_no, d.duzenleme_tarihi, d.duzenleme_zamani, d.fatura_tipi, d.satici_id, d.alici_id, d.mal_hizmet_toplam_tutari,
            d.toplam_iskonto, d.kdv_matrahi, d.hesaplanan_kdv_toplam, d.vergiler_dahil_toplam_tutar, d.odenecek_tutar,
            d.para_birimi, d.doviz_kuru, d.tevkifat_tutari, d.vade_tarihi, d.parse_durumu, d.parse_notu,
            s.unvan as satici_unvan, a.unvan as alici_unvan,
@@ -62,15 +66,17 @@ function faturalariGetir(db, { firma_vkn }, { baslangic, bitis } = {}) {
   const sayilmayan = [];
   const gorulen = new Set();
   for (const d of satirlar) {
+    const fis = d.belge_tipi === 'FIS';
     const neden = (() => {
       if (/Proforma/i.test(d.parse_notu || '')) return 'Proforma fatura';
       if (d.parse_durumu !== 'BASARILI') return d.parse_durumu === 'HATALI' ? 'Okunamadı' : 'Gözden geçirilmedi';
       if (!d.duzenleme_tarihi) return 'Tarihi yok';
-      if (!d.satici_biz && !d.alici_biz) return 'Alıcı da satıcı da firmanız değil';
+      if (fis && d.satici_biz) return 'Kendi kestiğiniz fiş (satışı Z raporundan girilir)';
+      if (!fis && !d.satici_biz && !d.alici_biz) return 'Alıcı da satıcı da firmanız değil';
       if (d.satici_biz && d.alici_biz) return 'Alıcı ve satıcı aynı firma';
       if (dovizMi(d.para_birimi) && !(d.doviz_kuru > 0)) return `Döviz kuru eksik (${d.para_birimi})`;
-      const anahtar = d.belge_no && `${d.satici_id}|${d.belge_no}|${d.duzenleme_tarihi}`;
-      if (anahtar && gorulen.has(anahtar)) return 'Aynı fatura arşivde iki kez var';
+      const anahtar = d.belge_no && `${d.satici_id}|${d.belge_no}|${d.duzenleme_tarihi}|${fis ? d.duzenleme_zamani : ''}`; // fiş no her gün, her kasada baştan başlar
+      if (anahtar && gorulen.has(anahtar)) return `Aynı ${fis ? 'fiş' : 'fatura'} arşivde iki kez var`;
       if (anahtar) gorulen.add(anahtar);
       return null;
     })();
@@ -127,7 +133,7 @@ const bosDonem = () => ({ satis: bosKategori(), alis_iade: bosKategori(), alis: 
  * Alışta tevkifat edilen KDV 2 No'lu beyannameyle ödenir, sonra tamamı indirilir.
  */
 function kdvOzeti(db, ayarlar, aralik) {
-  const { gecerli, sayilmayan } = faturalariGetir(db, ayarlar, aralik);
+  const { gecerli, sayilmayan } = faturalariGetir(db, ayarlar, { ...aralik, fisler: true });
   const kalemSorgusu = db.prepare('SELECT net_satir_tutari, mal_hizmet_tutari, kdv_orani, kdv_tutari FROM items WHERE document_id = ?');
   const aylar = new Map();
   const genel = bosDonem();

@@ -16,6 +16,7 @@ const { pdfToText, pdfToTextRaw } = require('./pdfMetni');
 const { splitIntoDocuments } = require('./belgeleriAyir');
 const { generateValidatedParser, resolveLlmConfig, hasUsableConfig } = require('./llmAyristiriciUret');
 const { directExtract, directExtractEnabled } = require('./llmDogrudanOku');
+const { fotografiOku, fistenBelge } = require('./fisOku');
 const {
   dispatchAll,
   registerDynamicExtractor,
@@ -37,6 +38,7 @@ const KAYNAK_ETIKETI = {
   xml: '📄 Gömülü UBL XML',
   dynamic: '🤖 Yapay Zeka Özel Parser',
   'llm-direct': '🤖 Yapay Zeka doğrudan çıkarım (yerel LLM)',
+  foto: '🤖 Fotoğraftan yapay zeka ile okundu',
 };
 
 function envInt(name, def) {
@@ -205,7 +207,7 @@ function finalizeSegment(db, aday, kaynak_dosya, options = {}) {
   header.kaynak_dosya = kaynak_dosya;
 
   let document_id;
-  if (db) document_id = upsertDocument(db, header, items);
+  if (db) document_id = upsertDocument(db, header, items, { tarafiKoru: aday.type === 'foto' });
   if (aday.type === 'dynamic' && !aday.llmUretildi) recordDynamicOutcome(aday.name, validation.durum === 'BASARILI');
 
   return {
@@ -300,6 +302,38 @@ async function ingestPdf(db, pdfPath, kaynak_dosya, options = {}) {
   return aggregate(belgeler);
 }
 
+/**
+ * Fiş / slip fotoğrafını yapay zekayla okuyup kaydeder. Dönüş biçimi ingestPdf ile aynıdır.
+ * Okunamayan fotoğraf HATALI kaydolur; panelden elle doldurulabilir.
+ */
+async function ingestFotograf(db, resimYolu, kaynak_dosya, options = {}) {
+  const { ham, error } = await fotografiOku(fs.readFileSync(resimYolu), options);
+  if (error) {
+    const document_id = db ? saveError(db, kaynak_dosya, error, 'FIS') : undefined;
+    return { durum: 'HATALI', mesaj: error, document_id, belge_sayisi: 0, belgeler: [] };
+  }
+  const { header, items, sorunlar } = fistenBelge(ham);
+
+  // Faturanın PDF'i fotoğraftan güvenilirdir: slip onun kaydını ezmez.
+  const pdfli = db && header.ettn
+    ? db.prepare("SELECT id, belge_no FROM documents WHERE ettn = ? AND parse_durumu <> 'HATALI' AND kaynak_dosya LIKE '%.pdf'").get(header.ettn)
+    : null;
+  if (pdfli) {
+    return aggregate([{
+      durum: 'KORUNDU', mesaj: 'Bu faturanın PDF\'i zaten arşivde; kayıt değiştirilmedi.',
+      document_id: pdfli.id, belge_no: pdfli.belge_no, ettn: header.ettn, kaynak: 'foto', pdf_kayitli: true,
+    }]);
+  }
+
+  const validation = validateDocument(header, items);
+  if (sorunlar.length) {
+    validation.notlar.unshift(...sorunlar);
+    if (validation.durum === 'BASARILI') validation.durum = 'SUPHELI';
+    validation.skor = Math.max(0, validation.skor - 10 * sorunlar.length);
+  }
+  return aggregate([finalizeSegment(db, { name: 'fotograf', type: 'foto', result: { header, items }, validation }, kaynak_dosya, options)]);
+}
+
 function aggregate(belgeler) {
   if (belgeler.length === 1) {
     return { ...belgeler[0], belge_sayisi: 1, belgeler };
@@ -334,9 +368,10 @@ function aggregate(belgeler) {
  * her seferinde yeni bir kayıt açılır.
  *
  * Panelden düzeltilmiş tarafta faturadan gelen bilgi yalnız boş alanları
- * doldurur. elle:true (panelden giriş) yazar ve kaydı düzeltilmiş işaretler.
+ * doldurur; fotoğraftan okunan bilgi de (koru:true) öyledir. elle:true
+ * (panelden giriş) yazar ve kaydı düzeltilmiş işaretler.
  */
-function findOrCreateTaraf(db, fields, { elle = false } = {}) {
+function findOrCreateTaraf(db, fields, { elle = false, koru = false } = {}) {
   const unvan = fields.unvan ?? null;
   const vkn_tckn = fields.vkn_tckn ?? null;
   const vergi_dairesi = fields.vergi_dairesi ?? null;
@@ -349,7 +384,7 @@ function findOrCreateTaraf(db, fields, { elle = false } = {}) {
   if (vkn_tckn) {
     const existing = db.prepare('SELECT id, elle_duzeltildi FROM taraflar WHERE vkn_tckn = ?').get(vkn_tckn);
     if (existing) {
-      if (existing.elle_duzeltildi && !elle) {
+      if ((existing.elle_duzeltildi || koru) && !elle) {
         db.prepare(`
           UPDATE taraflar SET
             vergi_dairesi = COALESCE(vergi_dairesi, :vergi_dairesi),
@@ -385,7 +420,7 @@ function findOrCreateTaraf(db, fields, { elle = false } = {}) {
 }
 
 /** @returns {number} eklenen belgenin id'si */
-function upsertDocument(db, header, items) {
+function upsertDocument(db, header, items, { tarafiKoru = false } = {}) {
   const satici_id = findOrCreateTaraf(db, {
     unvan: header.satici_unvan,
     vkn_tckn: header.satici_vkn_tckn,
@@ -393,7 +428,7 @@ function upsertDocument(db, header, items) {
     adres: header.satici_adres,
     eposta: header.satici_eposta,
     telefon: header.satici_telefon,
-  });
+  }, { koru: tarafiKoru });
   const alici_id = findOrCreateTaraf(db, {
     unvan: header.alici_unvan,
     vkn_tckn: header.alici_vkn_tckn,
@@ -401,7 +436,7 @@ function upsertDocument(db, header, items) {
     adres: header.alici_adres,
     eposta: header.alici_eposta,
     telefon: header.alici_telefon,
-  });
+  }, { koru: tarafiKoru });
 
   const insertDoc = db.prepare(`
     INSERT INTO documents (
@@ -493,10 +528,10 @@ function upsertDocument(db, header, items) {
   }
 }
 
-function saveError(db, kaynak_dosya, mesaj) {
+function saveError(db, kaynak_dosya, mesaj, tip = null) {
   // Dosya adından belge tipini tahmin et; bilinmiyorsa FATURA varsayılan
   const lower = kaynak_dosya.toLowerCase();
-  const belge_tipi = lower.includes('irsaliye') ? 'IRSALIYE' : 'FATURA';
+  const belge_tipi = tip || (lower.includes('irsaliye') ? 'IRSALIYE' : 'FATURA');
   // Okunamayan dosya panelden elle doldurulduysa o kayıt geçerlidir.
   const elle = db.prepare('SELECT id FROM documents WHERE kaynak_dosya = ? AND elle_duzeltildi = 1 AND ettn IS NULL').get(kaynak_dosya);
   if (elle) return elle.id;
@@ -518,4 +553,4 @@ function saveError(db, kaynak_dosya, mesaj) {
   }
 }
 
-module.exports = { ingestPdf, extractSegment, upsertDocument, saveError, findOrCreateTaraf };
+module.exports = { ingestPdf, ingestFotograf, extractSegment, upsertDocument, saveError, findOrCreateTaraf };

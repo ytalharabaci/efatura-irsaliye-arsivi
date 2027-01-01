@@ -17,7 +17,7 @@
       <button class="tab-btn" data-tab="cari">Cari</button>
       <button class="tab-btn" data-tab="irsaliyeler">İrsaliyeler</button>
       <button class="tab-btn" data-tab="taraflar">Taraflar</button>
-      <button class="tab-btn" data-tab="yukle">PDF Yükle</button>
+      <button class="tab-btn" data-tab="yukle">Belge Yükle</button>
       <button class="tab-btn" data-tab="gozden-gecir">Gözden Geçir <span id="gozden-badge" class="nav-badge hidden"></span></button>
     </nav>
     <div class="header-right">
@@ -46,6 +46,8 @@
           <option value="">Tüm tipler</option>
           <option value="FATURA">Fatura</option>
           <option value="IRSALIYE">İrsaliye</option>
+          <option value="FIS">Fiş</option>
+          <option value="SLIP">Kart slibi</option>
         </select></label>
       <label class="filtre"><span>Durum</span>
         <select id="f-durum" name="parse_durumu" autocomplete="off">
@@ -112,7 +114,7 @@
         <select id="kdv-ay" name="ay" autocomplete="off"><option value="">Tüm aylar</option></select></label>
       <button type="button" id="btn-kdv-ayar" class="btn-gri">Firma Ayarları</button>
     </div>
-    <p class="info">Arşivdeki Başarılı faturalardan hesaplanan bir ön kontroldür, beyannamenin yerine geçmez. Yazar kasa fişi gibi arşivde olmayan belgeler, önceki aydan devreden KDV ve geç gelen faturanın işlendiği dönem burada bilinmez.</p>
+    <p class="info">Arşivdeki Başarılı fatura ve fişlerden hesaplanan bir ön kontroldür, beyannamenin yerine geçmez. Yüklenen her fişin KDV’si indirilecek sayılır; indirilemeyen giderleri mali müşavirinize sorun. Arşivde olmayan belgeler, önceki aydan devreden KDV ve geç gelen faturanın işlendiği dönem burada bilinmez.</p>
     <div id="kdv-ayar"></div>
     <div id="kdv-sonuc"></div>
   </section>
@@ -189,20 +191,21 @@
       <span class="ai-sparkle" aria-hidden="true">🤖</span>
       <div>
         <b id="llm-durum">Yapay zeka desteği</b><br>
-        Faturalar önce yerel kurallarla okunur. Sonuç yetersiz kalırsa ve yapay zeka tanımlıysa, kişisel bilgiler ve tutarlar uydurma değerlerle değiştirilerek o şablona özel bir okuyucu yazdırılır.
+        Faturalar önce yerel kurallarla okunur. Sonuç yetersiz kalırsa ve yapay zeka tanımlıysa, kişisel bilgiler ve tutarlar uydurma değerlerle değiştirilerek o şablona özel bir okuyucu yazdırılır.<br>
+        <b>Fiş ve slip fotoğrafları</b> gizlenemez: okunmaları için olduğu gibi yapay zeka sağlayıcısına gönderilir.
       </div>
     </div>
     <button type="button" id="drop-zone">
-      <span class="drop-baslik">PDF dosyalarını pencereye sürükleyin<br>veya tıklayıp seçin</span>
-      <span class="drop-alt">e-Fatura / e-İrsaliye PDF’leri (GİB yazdırılabilir görünüm). Aynı ETTN tekrar yüklenirse eski kayıt güncellenir; elle düzelttiğiniz belgeler size sorulmadan değiştirilmez.</span>
+      <span class="drop-baslik">PDF’leri ya da fiş fotoğraflarını pencereye sürükleyin<br>veya tıklayıp seçin</span>
+      <span class="drop-alt">e-Fatura / e-İrsaliye PDF’leri (GİB yazdırılabilir görünüm); yazar kasa fişi, e-Arşiv ve kart sliplerinin fotoğrafı (JPG, PNG). Aynı ETTN tekrar yüklenirse eski kayıt güncellenir; elle düzelttiğiniz belgeler size sorulmadan değiştirilmez.</span>
     </button>
-    <input type="file" id="file-input" name="pdf" aria-label="PDF dosyaları" accept=".pdf,application/pdf" multiple hidden />
+    <input type="file" id="file-input" name="pdf" aria-label="PDF ya da fotoğraf dosyaları" accept=".pdf,application/pdf,image/jpeg,image/png,image/webp" multiple hidden />
     <div id="yukle-sonuc"></div>
   </section>
 
   <!-- GÖZDEN GEÇİR SEKMESI -->
   <section id="tab-gozden-gecir" class="tab">
-    <p class="info">Okuma durumu Şüpheli veya Hatalı olan belgeler. Belgeyi açıp “Düzenle” ile PDF’e bakarak düzeltin; “Kaydet, Doğrula, Sonrakine Geç” sizi sıradaki belgeye götürür.</p>
+    <p class="info">Okuma durumu Şüpheli veya Hatalı olan belgeler. Belgeyi açıp “Düzenle” ile PDF’e ya da fotoğrafa bakarak düzeltin; “Kaydet, Doğrula, Sonrakine Geç” sizi sıradaki belgeye götürür.</p>
     <div id="gozden-sonuc"></div>
     <nav id="gozden-pagination" class="pagination" aria-label="Gözden geçirme sayfaları"></nav>
   </section>
@@ -214,7 +217,7 @@
     <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-baslik" tabindex="-1">
       <button type="button" id="modal-kapat" aria-label="Kapat" title="Kapat (Esc)">✕</button>
       <div id="modal-govde">
-        <aside id="pdf-panel" class="hidden" aria-label="Kaynak PDF"></aside>
+        <aside id="pdf-panel" class="hidden" aria-label="Kaynak belge"></aside>
         <div id="modal-icerik"></div>
       </div>
     </div>

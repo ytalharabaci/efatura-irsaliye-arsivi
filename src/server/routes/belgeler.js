@@ -6,7 +6,7 @@ const { getDb } = require('../../db/db');
 const { clampInt, likeContains, siralamaSql } = require('../sorguYardimci');
 const { xlsxGonder } = require('../xlsx');
 
-const BELGE_TIPLERI = new Set(['FATURA', 'IRSALIYE']);
+const BELGE_TIPLERI = new Set(['FATURA', 'IRSALIYE', 'FIS', 'SLIP']);
 const PARSE_DURUMLARI = new Set(['BASARILI', 'SUPHELI', 'HATALI']);
 const ISO_TARIH_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -97,7 +97,7 @@ router.get('/', (req, res) => {
 });
 
 const DURUM_ADI = { BASARILI: 'Başarılı', SUPHELI: 'Şüpheli', HATALI: 'Hatalı' };
-const TIP_ADI = { FATURA: 'Fatura', IRSALIYE: 'İrsaliye' };
+const TIP_ADI = { FATURA: 'Fatura', IRSALIYE: 'İrsaliye', FIS: 'Fiş', SLIP: 'Kart slibi' };
 
 // GET /api/documents/disa-aktar.xlsx — aynı süzgeçle tüm sonuçlar
 router.get('/disa-aktar.xlsx', (req, res) => {

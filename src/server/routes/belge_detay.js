@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { getDb } = require('../../db/db');
 const { kaynakPdfYolu } = require('../kaynakPdf');
+const { resimTuru } = require('../../ingest/fisOku');
 const { irsaliyeDurumlari, ayarlariOku, ayirNo } = require('../muhasebe');
 
 // GET /api/documents/:id
@@ -39,10 +40,11 @@ router.get('/:id', (req, res) => {
     const bul = db.prepare("SELECT id FROM documents WHERE belge_tipi = 'IRSALIYE' AND belge_no = ? AND (satici_id IS ? OR satici_id IS NULL)");
     ek.irsaliyeler = ayirNo(doc.irsaliye_nolari).map((belge_no) => ({ belge_no, id: bul.get(belge_no, doc.satici_id)?.id ?? null }));
   }
-  res.json({ ...doc, ...ek, items, pdf_var: kaynakPdfYolu(doc.kaynak_dosya) != null });
+  const kaynak = kaynakPdfYolu(doc.kaynak_dosya);
+  res.json({ ...doc, ...ek, items, pdf_var: kaynak != null, kaynak_resim: kaynak != null && !/\.pdf$/i.test(kaynak) });
 });
 
-// GET /api/documents/:id/pdf — belgenin okunduğu PDF. Yol istemciden alınmaz,
+// GET /api/documents/:id/pdf — belgenin okunduğu PDF ya da fiş fotoğrafı. Yol istemciden alınmaz,
 // yalnız belge kaydından bulunur.
 router.get('/:id/pdf', (req, res) => {
   const id = parseInt(req.params.id, 10);
@@ -53,8 +55,9 @@ router.get('/:id/pdf', (req, res) => {
   if (!yol) return res.status(404).json({ error: 'Kaynak PDF diskte bulunamadı' });
 
   const icerik = fs.readFileSync(yol);
-  if (icerik.subarray(0, 1024).indexOf('%PDF-') === -1) return res.status(415).json({ error: 'Kaynak dosya geçerli bir PDF değil' });
-  res.setHeader('Content-Type', 'application/pdf');
+  const resim = resimTuru(icerik);
+  if (!resim && icerik.subarray(0, 1024).indexOf('%PDF-') === -1) return res.status(415).json({ error: 'Kaynak dosya geçerli bir PDF değil' });
+  res.setHeader('Content-Type', resim ? resim.mime : 'application/pdf');
   res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(path.basename(yol)).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16))}`);
   res.setHeader('Cache-Control', 'no-store');
   // Yalnız panelin kendi penceresi içinde gösterilebilir

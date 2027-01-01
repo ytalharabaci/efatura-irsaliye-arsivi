@@ -35,7 +35,7 @@ npm run aktar -- --dir "D:\belgeler"
 npm run aktar -- --dir "D:\belgeler" --dry-run
 ```
 
-Ya da panel üzerinden: **PDF Yükle** sekmesine belgeleri sürükleyip bırakın.
+Ya da panel üzerinden: **Belge Yükle** sekmesine PDF’leri ya da fiş fotoğraflarını sürükleyip bırakın.
 
 KDV, Cari ve Fiyat Takibi ekranlarında alış ile satışın ayrılması için **KDV**
 sekmesinde firmanızın VKN'sini bir kez girin.

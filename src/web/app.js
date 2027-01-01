@@ -28,7 +28,7 @@ const fmtTarih = (v) => hucre(tarihMetni(v));
 // Veritabanı kodlarının ekrandaki karşılıkları
 const ETIKET = {
   BASARILI: 'Başarılı', SUPHELI: 'Şüpheli', HATALI: 'Hatalı', TANINMAYAN: 'Tanınmadı', KORUNDU: 'Korundu',
-  FATURA: 'Fatura', IRSALIYE: 'İrsaliye',
+  FATURA: 'Fatura', IRSALIYE: 'İrsaliye', FIS: 'Fiş', SLIP: 'Kart slibi',
 };
 const etiket = (kod) => ETIKET[kod] || String(kod ?? '-');
 function durumRozeti(durum, baslik = '') {
@@ -91,6 +91,7 @@ function kaynakRozetleri(notu) {
   let html = '';
   if (notu.includes('Gömülü UBL XML')) html += '<span class="badge badge-src" title="Alanlar PDF\'e gömülü resmi UBL-TR XML\'den okundu">📄 XML</span>';
   if (/\bQR\b/.test(notu)) html += '<span class="badge badge-src" title="Başlık alanları GİB karekodu ile doğrulandı">▣ QR</span>';
+  if (notu.includes('Fotoğraftan yapay zeka')) html += '<span class="badge badge-ai" title="Fotoğraf yapay zeka ile okundu; kağıtla karşılaştırın">🤖 Fotoğraf</span>';
   return html;
 }
 
@@ -674,7 +675,7 @@ $('btn-kalem-ara').addEventListener('click', () => loadKalemArama(0));
 $('kalem-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadKalemArama(0); });
 
 const TOPLAM_ADI = {
-  ALIS: 'Alış', ALIS_IADE: 'Alıştan iade', SATIS: 'Satış', SATIS_IADE: 'Satıştan iade', FATURA: 'Fatura', IADE: 'İade', IRSALIYE: 'İrsaliye',
+  ALIS: 'Alış', ALIS_IADE: 'Alıştan iade', SATIS: 'Satış', SATIS_IADE: 'Satıştan iade', FATURA: 'Fatura', IADE: 'İade', FIS: 'Fiş', IRSALIYE: 'İrsaliye',
 };
 /** Alış, satış, iade ve döviz toplamları karıştırılmadan ayrı yazılır (KDV hariç). */
 function kalemToplamlari(toplamlar) {
@@ -717,7 +718,7 @@ async function loadKalemArama(page = 0) {
             const iskontoStr = i.iskonto_tutari ? fmtPara(i.iskonto_tutari) : '-';
             return `
               <tr data-id="${i.document_id}">
-                <td>${belgeLinki(i.document_id, i.belge_no)}${i.belge_tipi === 'IRSALIYE' ? ' <small>irsaliye</small>' : ''}</td>
+                <td>${belgeLinki(i.document_id, i.belge_no)}${i.belge_tipi === 'IRSALIYE' ? ' <small>irsaliye</small>' : i.belge_tipi === 'FIS' ? ' <small>fiş</small>' : ''}</td>
                 <td class="tarih">${fmtTarih(i.duzenleme_tarihi)}</td>
                 <td>${hucre(i.satici_unvan)}</td>
                 <td>${hucre(i.aciklama)}</td>
@@ -945,7 +946,7 @@ $('taraf-sonuc').addEventListener('click', async (e) => {
   }
 });
 
-// --- PDF Yükle sekmesi ----------------------------------------------------
+// --- Belge Yükle sekmesi ----------------------------------------------------
 
 async function loadLlmDurum() {
   try {
@@ -987,15 +988,15 @@ window.addEventListener('drop', (e) => {
 let yukleDevam = false;
 
 async function yukleDosyalar(files) {
-  const pdfler = files.filter((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+  const pdfler = files.filter((f) => /\.(?:pdf|jpe?g|png|webp)$/i.test(f.name) || /^(?:application\/pdf|image\/(?:jpeg|png|webp))$/.test(f.type));
   const atlanan = files.length - pdfler.length;
-  if (!pdfler.length) { toast('PDF dosyası seçilmedi.', true); return; }
+  if (!pdfler.length) { toast('PDF ya da fotoğraf (JPG, PNG) seçilmedi.', true); return; }
   if (yukleDevam) { toast('Önceki yükleme hâlâ sürüyor, bekleyin.', true); return; }
   yukleDevam = true;
 
   const el = $('yukle-sonuc');
   el.innerHTML = `
-    ${atlanan ? `<p class="info">${atlanan} PDF olmayan dosya atlandı.</p>` : ''}
+    ${atlanan ? `<p class="info">${atlanan} dosya atlandı: yalnız PDF, JPG, PNG ve WebP okunur.</p>` : ''}
     <table>
       <thead><tr><th>Dosya</th><th>Sonuç</th><th>Belge No</th><th class="num">Kalem</th><th>Not</th></tr></thead>
       <tbody id="yukle-tbody"></tbody>
@@ -1018,7 +1019,7 @@ function yuklemeBitti(dosyaSayisi, durumlar) {
   const korunan = durumlar.filter((d) => d === 'KORUNDU').length;
   const sorunlu = durumlar.length - kayitli - korunan;
   toast(`${dosyaSayisi} dosyadan ${kayitli} belge kaydedildi`
-    + (korunan ? `, elle düzeltilmiş ${korunan} belge korundu` : '')
+    + (korunan ? `, arşivdeki ${korunan} belge korundu` : '')
     + (sorunlu ? `, ${sorunlu} belge okunamadı` : '') + '.', sorunlu > 0 && kayitli === 0);
   loadBelgeler(0);
   refreshGozdenBadge();
@@ -1030,11 +1031,11 @@ function yuklemeBitti(dosyaSayisi, durumlar) {
  */
 async function dosyaYukle(f, tr, uzerineYaz = false) {
   tr.className = 'no-click';
-  tr.innerHTML = `<td>${esc(f.name)}</td><td colspan="4" class="info">Yükleniyor…</td>`;
+  tr.innerHTML = `<td>${esc(f.name)}</td><td colspan="4" class="info">Okunuyor…</td>`;
   try {
     const res = await fetch('/api/upload?filename=' + encodeURIComponent(f.name) + (uzerineYaz ? '&uzerine_yaz=1' : ''), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/pdf' },
+      headers: { 'Content-Type': f.type.startsWith('image/') ? f.type : 'application/pdf' },
       body: f,
     });
     const json = await res.json().catch(() => ({}));
@@ -1064,7 +1065,7 @@ async function dosyaYukle(f, tr, uzerineYaz = false) {
 
     // Elle düzeltilmiş belge: üzerine yazma yalnız kullanıcı isterse. Dosya
     // başına tek düğme, çünkü aynı PDF'teki tüm belgeler birlikte işlenir.
-    const ilkKorunan = belgeler.findIndex((b) => b.durum === 'KORUNDU');
+    const ilkKorunan = belgeler.findIndex((b) => b.durum === 'KORUNDU' && !b.pdf_kayitli);
     if (ilkKorunan !== -1) {
       const dugme = document.createElement('button');
       dugme.type = 'button';
@@ -1256,9 +1257,9 @@ function aracCubugu(d) {
         <button type="button" class="btn-sade" data-action="sonraki-belge" title="Listedeki sonraki belge (→)">Sonraki ›</button>` : ''}
       <span class="bosluk"></span>
       ${d.pdf_var
-    ? `<button type="button" class="btn-sade" data-action="pdf-goster" aria-pressed="${pdfAcikMi()}">${pdfAcikMi() ? 'PDF’i Gizle' : 'PDF’i Göster'}</button>`
-    : '<span class="info-kucuk">Kaynak PDF diskte bulunamadı</span>'}
-      ${d.parse_durumu === 'SUPHELI' ? '<button type="button" class="btn-yesil" data-action="onayla" title="PDF ile karşılaştırdıysanız ve değerler doğruysa durumu Başarılı yapar">Belge Doğru, Onayla</button>' : ''}
+    ? `<button type="button" class="btn-sade" data-action="pdf-goster" aria-pressed="${pdfAcikMi()}">${pdfDugmesi(d)}</button>`
+    : '<span class="info-kucuk">Kaynak dosya diskte bulunamadı</span>'}
+      ${d.parse_durumu === 'SUPHELI' ? '<button type="button" class="btn-yesil" data-action="onayla" title="Kaynak belgeyle karşılaştırdıysanız ve değerler doğruysa durumu Başarılı yapar">Belge Doğru, Onayla</button>' : ''}
       ${editMode ? '' : '<button type="button" data-action="duzenle" title="Düzenleme modunu açar">Düzenle</button>'}
     </div>`;
 }
@@ -1268,6 +1269,9 @@ function aracCubugu(d) {
 
 const pdfAnahtari = () => (editMode ? 'pdfDuzenle' : 'pdfOku');
 const pdfAcikMi = () => (localStorage.getItem(pdfAnahtari()) ?? (editMode ? '1' : '0')) === '1';
+
+const kaynakAdi = (d) => (d.kaynak_resim ? 'Fotoğrafı' : 'PDF’i');
+const pdfDugmesi = (d) => `${kaynakAdi(d)} ${pdfAcikMi() ? 'Gizle' : 'Göster'}`;
 
 function pdfPaneli() {
   const panel = $('pdf-panel');
@@ -1279,8 +1283,10 @@ function pdfPaneli() {
   if (panel.dataset.belge === String(currentDoc.id)) return;
   panel.dataset.belge = currentDoc.id;
   const adres = `/api/documents/${currentDoc.id}/pdf`;
-  panel.innerHTML = `<iframe src="${adres}#view=FitH" title="Kaynak PDF"></iframe>
-    <a class="belge-link" href="${adres}" target="_blank" rel="noopener">PDF’i yeni sekmede aç</a>`;
+  panel.innerHTML = `${currentDoc.kaynak_resim
+    ? `<div class="kaynak-resim"><img src="${adres}" alt="Belgenin fotoğrafı" /></div>`
+    : `<iframe src="${adres}#view=FitH" title="Kaynak PDF"></iframe>`}
+    <a class="belge-link" href="${adres}" target="_blank" rel="noopener">${kaynakAdi(currentDoc)} yeni sekmede aç</a>`;
 }
 
 /** Pencere açıkken arkadaki sayfa kaymaz, tıklanmaz ve Tab ile gezilmez. */
@@ -1467,7 +1473,7 @@ function inputAlan(label, f, val, opts = {}) {
 function renderDetailEdit(d) {
   const durumSecenek = ['BASARILI', 'SUPHELI', 'HATALI']
     .map((s) => `<option value="${s}" ${d.parse_durumu === s ? 'selected' : ''}>${etiket(s)}</option>`).join('');
-  const tipSecenek = ['FATURA', 'IRSALIYE']
+  const tipSecenek = ['FATURA', 'IRSALIYE', 'FIS', 'SLIP']
     .map((s) => `<option value="${s}" ${d.belge_tipi === s ? 'selected' : ''}>${etiket(s)}</option>`).join('');
 
   return `
@@ -1705,7 +1711,7 @@ $('modal-icerik').addEventListener('click', async (e) => {
     } else if (action === 'pdf-goster') {
       localStorage.setItem(pdfAnahtari(), pdfAcikMi() ? '0' : '1');
       pdfPaneli();
-      btn.textContent = pdfAcikMi() ? 'PDF’i Gizle' : 'PDF’i Göster';
+      btn.textContent = pdfDugmesi(currentDoc);
       btn.setAttribute('aria-pressed', String(pdfAcikMi()));
 
     } else if (action === 'tumunu-kaydet') {
@@ -1756,9 +1762,9 @@ $('modal-icerik').addEventListener('click', async (e) => {
       await openDetail(docId);
 
     } else if (action === 'belge-sil') {
-      if (!confirm(`#${docId} numaralı belge ve tüm kalemleri kalıcı olarak silinecek. Panelden yüklediyseniz PDF’i de kaldırılır ve 30 gün sonra tamamen silinir. Emin misiniz?`)) return;
+      if (!confirm(`#${docId} numaralı belge ve tüm kalemleri kalıcı olarak silinecek. Panelden yüklediyseniz dosyası da kaldırılır ve 30 gün sonra tamamen silinir. Emin misiniz?`)) return;
       const { pdf_tasindi } = await api(`/api/documents/${docId}`, { method: 'DELETE' });
-      toast(pdf_tasindi ? 'Belge ve PDF’i silindi.' : 'Belge silindi.');
+      toast(pdf_tasindi ? 'Belge ve dosyası silindi.' : 'Belge silindi.');
       closeModal();
       refreshArkaplan();
     }
