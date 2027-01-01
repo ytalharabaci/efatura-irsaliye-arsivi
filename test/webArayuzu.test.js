@@ -14,7 +14,7 @@ test('Web App Frontend: index.html ve app.js statik ve sözdizim doğrulaması',
   assert.ok(fs.existsSync(jsPath), 'app.js mevcut olmalı');
 
   const htmlContent = fs.readFileSync(htmlPath, 'utf8');
-  const jsContent = ['muhasebe.js', 'app.js'].map((f) => fs.readFileSync(path.join(path.dirname(jsPath), f), 'utf8')).join('\n');
+  const jsContent = ['guncelleme.js', 'muhasebe.js', 'app.js'].map((f) => fs.readFileSync(path.join(path.dirname(jsPath), f), 'utf8')).join('\n');
 
   // 1. JS Sözdizimi Kontrolü (Node.js vm.Script ile derle)
   let script;

@@ -297,6 +297,16 @@ body.modal-acik #toast { bottom: auto; top: 12px; }
 #toast.toast-ok { background: #047857; color: white; }
 #toast.toast-error { background: #dc2626; color: white; }
 
+/* Yeni sürüm şeridi */
+#guncelleme > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 20px; background: #e8f0fb; border-bottom: 1px solid #9ab1d0; }
+#guncelleme > div.hata { background: #fdecea; border-color: #f5c6cb; }
+#guncelleme a { color: #1a56a0; }
+#guncelleme button { height: 30px; background: #1a56a0; color: white; border: none; border-radius: 4px; padding: 5px 14px; cursor: pointer; font-size: 13px; }
+#guncelleme button:hover { background: #154080; }
+#guncelleme button.btn-sade { background: white; color: #1a56a0; border: 1px solid #9ab1d0; }
+#guncelleme progress { width: 180px; }
+#surum { float: right; }
+
 /* KDV, cari, irsaliye ekranları */
 .filters.hidden { display: none; }
 .gizli-metin { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

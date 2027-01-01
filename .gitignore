@@ -10,6 +10,10 @@ belgeler/
 
 # node-windows servis çalışma artıkları (exe, wrapper konfigürasyonu, loglar)
 src/server/daemon/
+/daemon/
+
+# panelden güncellemenin çalışma klasörü
+/.guncelleme/
 
 # paketleme çıktıları
 /dist/

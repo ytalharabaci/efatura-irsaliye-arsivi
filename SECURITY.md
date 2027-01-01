@@ -11,7 +11,7 @@
 Lütfen güvenlik açıklarını **herkese açık issue olarak açmayın**. Bunun
 yerine GitHub'ın gizli bildirim kanalını kullanın:
 
-**[Security Advisories → Report a vulnerability](https://github.com/yusufarbc/efatura-irsaliye-arsivi/security/advisories/new)**
+**[Security Advisories → Report a vulnerability](https://github.com/ytalharabaci/efatura-irsaliye-arsivi/security/advisories/new)**
 
 Bildirimlere en geç 7 gün içinde dönüş yapılmaya çalışılır.
 

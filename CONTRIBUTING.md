@@ -10,7 +10,7 @@ Katkılarınızı memnuniyetle karşılıyoruz — hata bildirimi, yeni entegrat
   işlemek için; testler fixture'larla çalıştığından zorunlu değildir
 
 ```bash
-git clone https://github.com/yusufarbc/efatura-irsaliye-arsivi.git
+git clone https://github.com/ytalharabaci/efatura-irsaliye-arsivi.git
 cd efatura-irsaliye-arsivi
 npm install
 npm test        # 52 test, tamamı fixture tabanlı (PDF/pdftotext gerekmez)

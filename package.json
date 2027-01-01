@@ -1,19 +1,19 @@
 {
   "name": "efatura-irsaliye-arsivi",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "GİB e-Fatura/e-İrsaliye PDF arşiv ve sorgulama sistemi",
   "main": "src/server/app.js",
   "author": "Yusuf Talha ARABACI",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yusufarbc/efatura-irsaliye-arsivi.git"
+    "url": "git+https://github.com/ytalharabaci/efatura-irsaliye-arsivi.git"
   },
   "bugs": {
-    "url": "https://github.com/yusufarbc/efatura-irsaliye-arsivi/issues"
+    "url": "https://github.com/ytalharabaci/efatura-irsaliye-arsivi/issues"
   },
-  "homepage": "https://github.com/yusufarbc/efatura-irsaliye-arsivi#readme",
+  "homepage": "https://github.com/ytalharabaci/efatura-irsaliye-arsivi#readme",
   "scripts": {
-    "start": "node --experimental-sqlite src/server/app.js",
+    "start": "node --experimental-sqlite baslat.js",
     "test": "node --experimental-sqlite --test test/*.test.js",
     "dogruluk": "node --experimental-sqlite scripts/dogruluk-olc.js",
     "aktar": "node --experimental-sqlite src/ingest/topluAktar.js",

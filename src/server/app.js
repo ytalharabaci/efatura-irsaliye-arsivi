@@ -124,6 +124,7 @@ app.use('/api/kdv', require('./routes/kdv'));
 app.use('/api/cari', require('./routes/cari'));
 app.use('/api/irsaliyeler', require('./routes/irsaliyeler'));
 app.use('/api/ayarlar', require('./routes/ayarlar'));
+app.use('/api/guncelleme', require('./routes/guncelleme'));
 app.use('/api/upload', require('./routes/yukleme'));
 app.use('/api/extractors', require('./routes/ayristiricilar'));
 
@@ -149,9 +150,28 @@ app.use((err, req, res, next) => {
 
 if (require.main === module) {
   require('./kaynakPdf').silinenleriTemizle();
-  app.listen(PORT, HOST, () => {
+  // baslat.js ile konuşma: "dinliyor" iletisi yeni sürümün açıldığını gösterir.
+  const ilet = (tur) => { if (process.env.EFATURA_BASLATICI && process.send) process.send({ tur }); };
+  const sunucu = app.listen(PORT, HOST, () => {
     console.log(`e-Fatura Arşivi çalışıyor: http://${HOST}:${PORT}`);
+    ilet('dinliyor');
+    require('./guncelleme').izle();
   });
+  sunucu.on('error', (err) => {
+    console.error(err.code === 'EADDRINUSE' ? `${PORT} numaralı kapı kullanımda; program zaten açık olabilir.` : err);
+    if (err.code === 'EADDRINUSE') ilet('kapi-dolu');
+    process.exitCode = 1;
+    if (process.connected) process.disconnect();
+  });
+  // Süren istekler (ör. PDF yükleme) bitince kapanır, en çok 60 saniye beklenir.
+  app.locals.kapat = (kod) => setTimeout(() => {
+    sunucu.close(() => process.exit(kod));
+    // Panel gidişi sürekli sorar; açık tuttuğu bağlantı boşaldıkça kapatılmazsa sunucu kapanamaz.
+    setInterval(() => sunucu.closeIdleConnections(), 50);
+    setTimeout(() => process.exit(kod), 60_000);
+  }, 1500);
+  // Başlatıcı kapanırsa sunucu arkada sahipsiz kalmasın.
+  if (process.env.EFATURA_BASLATICI) process.on('disconnect', () => { if (sunucu.listening) process.exit(0); });
 }
 
 module.exports = app;

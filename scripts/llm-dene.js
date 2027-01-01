@@ -3,6 +3,8 @@
 // Yapay zeka anahtarını ve modellerini dener. Fatura verisi göndermez.
 // Kullanım: npm run llm:dene
 
+const path = require('path');
+try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* ayar dosyası yok */ }
 const { resolveLlmConfig, hasUsableConfig, chatCompletion } = require('../src/ingest/llmAyristiriciUret');
 
 async function main() {

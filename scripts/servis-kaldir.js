@@ -3,6 +3,7 @@
 // EFaturaArsivServisi Windows Service'ini kaldırır.
 // Normal terminalden çalıştırılabilir (tek UAC onayı): npm run servis:kaldir
 
+const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { Service } = require('node-windows');
@@ -10,9 +11,13 @@ const { ensureElevated } = require('./yonetici-izni');
 
 ensureElevated(__filename);
 
+// 1.8.0 ve öncesinde servis doğrudan app.js'i çalıştırıyordu.
+const KOK = path.join(__dirname, '..');
+const eskiKurulum = fs.existsSync(path.join(KOK, 'src', 'server', 'daemon')) && !fs.existsSync(path.join(KOK, 'daemon'));
+
 const svc = new Service({
   name: 'EFaturaArsivServisi',
-  script: path.join(__dirname, '..', 'src', 'server', 'app.js'),
+  script: eskiKurulum ? path.join(KOK, 'src', 'server', 'app.js') : path.join(KOK, 'baslat.js'),
 });
 
 function forceRemoveService() {
