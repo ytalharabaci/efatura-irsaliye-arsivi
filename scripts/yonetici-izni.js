@@ -82,6 +82,7 @@ function ensureElevated(scriptFile) {
   // geçici bir .cmd dosyasına yazılır; Start-Process yalnızca onu çalıştırır.
   fs.writeFileSync(cmdPath, [
     '@echo off',
+    'chcp 65001 >nul',   // dosya UTF-8: yoldaki Türkçe harfler bozulmasın
     `"${process.execPath}" "${scriptFile}" --config "${cfgPath}" > "${logPath}" 2>&1`,
     '',
   ].join('\r\n'));

@@ -9,7 +9,7 @@ const os = require('node:os');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
-const { spawn } = require('node:child_process');
+const { spawn, fork } = require('node:child_process');
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'efatura-guncelleme-'));
 process.env.DB_PATH = path.join(tmpDir, 'test.sqlite');
@@ -182,6 +182,22 @@ test('sunucu güncelleme koduyla kapanınca yeni sürüm açılır', async () =>
   const s = sonuc();
   assert.deepEqual([s.sonuc, s.surum, s.onceki], ['kuruldu', '2.0.0', '1.0.0']);
   assert.equal(fs.existsSync(yollar(kok).eski), false);
+});
+
+test('servis kapanınca başlatıcı da sunucu da kapanır', async () => {
+  fs.rmSync(yollar(kok).durum);
+  koy(kok, { 'src/server/app.js': SUNUCU("' + process.pid + '", "process.on('disconnect', () => process.exit(0)); setInterval(() => {}, 1000);") });
+  for (const kapat of [(p) => p.disconnect(), (p) => p.send('shutdown')]) {
+    fs.rmSync(path.join(kok, 'iz.txt'), { force: true });
+    const p = fork(path.join(kok, 'baslat.js'), [], { cwd: kok, stdio: 'ignore' });
+    const bitti = new Promise((r) => p.on('exit', r));
+    const bekle = async (kosul) => { for (let i = 0; i < 100; i++) { if (kosul()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+    const acikMi = () => { try { process.kill(Number(oku('iz.txt')), 0); return true; } catch { return false; } };
+    assert.ok(await bekle(() => oku('iz.txt') && acikMi()), 'sunucu açılmadı');
+    kapat(p);
+    assert.equal(await bitti, 0);
+    assert.ok(await bekle(() => !acikMi()), 'sunucu arkada açık kaldı');
+  }
 });
 
 test('.env ayarları okunur, ortam değişkenini ezmez', async () => {

@@ -161,6 +161,11 @@ if (require.main === module) {
   process.on('SIGINT', () => {});
   // Kurulum sihirbazının yazdığı ayarlar; ortam değişkeni varsa o geçerlidir.
   try { process.loadEnvFile(path.join(__dirname, '.env')); } catch { /* dosya yok */ }
+  // Servis kapanınca program arkada açık kalmasın (sunucu da bu süreçle birlikte kapanır).
+  if (process.send) {
+    process.on('disconnect', () => process.exit(0));
+    process.on('message', (m) => { if (m === 'shutdown') process.exit(0); });
+  }
   toparla(__dirname);
   calistir(__dirname, { tarayici: process.argv.includes('--tarayici') });
 }

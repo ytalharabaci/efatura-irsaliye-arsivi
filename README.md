@@ -97,13 +97,21 @@ OCR (Tesseract vb.) hem gereksizdir hem de daha hataya açık bir yaklaşım olu
 
 ## Kurulum
 
+| Kurulum türü | Kime uygun | Nasıl açılır | Güncelleme |
+| --- | --- | --- | --- |
+| **Normal kullanım** (Windows paketi) | Tek bilgisayarda kullanacaklar | `BASLAT.bat`; penceresi kapanınca program da kapanır | Paneldeki **Güncelle** düğmesi |
+| **Windows servisi** (Windows paketi) | Paneli ağdaki başka bilgisayarlardan da açacaklar | Bilgisayar açılınca kendiliğinden başlar | Paneldeki **Güncelle** düğmesi |
+| **Kaynaktan** | Geliştiriciler, Linux | `npm start` | `git pull` ve `npm install` |
+
+İlk ikisi aynı pakettir; seçim `KUR.bat` içinde yapılır.
+
 ### Windows — hazır kurulum paketi (önerilen)
 
 1. [Son sürümü indirin](https://github.com/ytalharabaci/efatura-irsaliye-arsivi/releases/latest)
    (`efatura-irsaliye-arsivi-*-windows.zip`) — Poppler dahil tüm bağımlılıklar pakettedir.
 2. Kalıcı bir klasöre çıkarın (ör. `C:\EFaturaArsivi`).
-3. **`KUR.bat`** dosyasına çift tıklayın; sihirbaz Node.js'i denetler ve isterseniz Windows servisi olarak kurar.
-4. Sonraki açılışlarda **`BASLAT.bat`** dosyasına çift tıklayın. Yeni sürüm çıkınca panelde
+3. **`KUR.bat`** dosyasına çift tıklayın; sihirbaz Node.js'i denetler ve kurulum türünü sorar.
+4. Normal kullanımda sonraki açılışlar için **`BASLAT.bat`** dosyasına çift tıklayın. Yeni sürüm çıkınca panelde
    uyarı ve **Güncelle** düğmesi görünür; verilerinize dokunmadan kendini günceller.
 
 Ayrıntılar paketteki `KURULUM.md` dosyasındadır.
@@ -198,7 +206,7 @@ Bu ekranlar için bir kez firmanızın VKN'sini girin (panelde **Firma Ayarları
   faturayı kapatır sayılır.
 - Eski yılları hesaba katmamak için cari başlangıç tarihi girin, o günkü bakiyeyi
   firmanın dökümünde "Devreden borç/alacak" olarak ekleyin.
-- Para birimi, kur, tevkifat, stopaj, vade ve irsaliye no bu sürümle okunur. Daha önce
+- Para birimi, kur, tevkifat, stopaj, vade ve irsaliye no 1.8.0'dan beri okunur. Daha önce
   arşivlenmiş belgelerde dolması için PDF'leri yeniden okutun: `npm run aktar -- --dir data/uploads`.
 
 ### Google Gemini (ücretsiz katman)
@@ -265,7 +273,7 @@ bilgisayarlar `http://<bu-makinenin-ip'si>:8888` adresinden erişir. Yalnızca
 bu makineden erişim istenirse: `$env:HOST='127.0.0.1'; npm run servis:kur`.
 Farklı port: `$env:PORT='3001'`.
 
-> Not: geliştirme modu (`npm start`) güvenli varsayılanla yalnızca
+> Not: `BASLAT.bat` ve `npm start` güvenli varsayılanla yalnızca
 > 127.0.0.1'i dinler; ağa açılmak servise (veya `HOST` değişkenine) özeldir.
 
 ### 2. Güvenlik duvarı (otomatik)
@@ -306,12 +314,13 @@ kalıcı silinir. Yedekteki kopyası silinmez; kişisel veri silme talebinde yed
 
 **Geri yükleme:**
 
-1. Servisi durdurun (`services.msc` → *EFaturaArsivServisi*).
+1. Programı kapatın: `BASLAT.bat` penceresini kapatın ya da servisi durdurun
+   (`services.msc` → *EFaturaArsivServisi*).
 2. `data\arsiv.sqlite-wal` ve `data\arsiv.sqlite-shm` dosyalarını başka yere taşıyın.
 3. Seçtiğiniz `arsiv-….sqlite` yedeğini `data\arsiv.sqlite` adıyla kopyalayın.
 4. `pdf\yuklenen\` içindekileri `data\uploads\` klasörüne kopyalayın.
    Başka klasörlerden aktarılmış PDF'ler `pdf\diger\` altındadır; asıl yerleri `pdf\eslesme.json` içinde yazar.
-5. Servisi başlatın.
+5. Programı ya da servisi yeniden başlatın.
 
 ### 4. Otomatik ingest (opsiyonel)
 
@@ -332,8 +341,13 @@ npm run gorev:aktarim-kaldir
 
 ## Proje Yapısı
 
-Detaylı mimari, veritabanı şeması ve geliştirme yol haritası için bkz.
-[`PROJECT_SPEC.md`](./PROJECT_SPEC.md).
+- `baslat.js`: programı başlatır, güncellemeyi uygular
+- `src/ingest/`: PDF okuma, doğrulama, içe aktarma
+- `src/server/`: API ve hesaplar · `src/web/`: panel
+- `src/db/`, `db/migrations/`: veritabanı şeması ve değişiklikleri
+- `scripts/`: yedek, servis, paketleme · `installer/`: Windows kurulum sihirbazı
+
+Projenin ilk tasarımı tarihçe olarak [`PROJECT_SPEC.md`](./PROJECT_SPEC.md) dosyasındadır.
 
 ## Katkı
 
