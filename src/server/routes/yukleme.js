@@ -1,37 +1,42 @@
 'use strict';
 
-// POST /api/upload?filename=fatura.pdf[&uzerine_yaz=1] — panelden PDF yükleme.
+// POST /api/upload?filename=fatura.pdf[&uzerine_yaz=1] — panelden PDF ya da
+// fiş fotoğrafı (JPG, PNG, WebP) yükleme. Tür dosyanın içeriğinden anlaşılır.
 // uzerine_yaz=1: panelden elle düzeltilmiş kayıtların da üzerine yazılır;
 // verilmezse o belgeler KORUNDU durumuyla döner.
-// Gövde: ham PDF bayt dizisi (Content-Type: application/pdf).
+// Gövde: ham dosya (Content-Type: application/pdf ya da image/*).
 // Dosya data/uploads/ altına kaydedilir, ardından CLI ingest ile aynı
 // hattan geçer: pdftotext → extractor → doğrulama → DB'ye upsert.
+// Fotoğraf yapay zekaya okutulur, sonra aynı doğrulamadan geçer.
 
 const express = require('express');
 const router = express.Router();
 const path = require('path');
 const fs = require('fs');
 const { getDb } = require('../../db/db');
-const { ingestPdf } = require('../../ingest/belgeAktar');
+const { ingestPdf, ingestFotograf } = require('../../ingest/belgeAktar');
+const { resimTuru } = require('../../ingest/fisOku');
 const { UPLOAD_DIR, sahipsizPdfiTasi } = require('../kaynakPdf');
 
 const PROJECT_ROOT = path.join(__dirname, '..', '..', '..');
 
-const rawPdf = express.raw({
-  type: ['application/pdf', 'application/octet-stream'],
+const hamDosya = express.raw({
+  type: ['application/pdf', 'application/octet-stream', 'image/*'],
   limit: '25mb',
 });
 
-router.post('/', rawPdf, async (req, res, next) => {
+router.post('/', hamDosya, async (req, res, next) => {
   try {
     const body = req.body;
     if (!Buffer.isBuffer(body) || body.length === 0) {
-      return res.status(400).json({ error: 'PDF gövdesi boş — dosyayı Content-Type: application/pdf ile gönderin' });
+      return res.status(400).json({ error: 'Dosya boş — PDF\'i Content-Type: application/pdf, fotoğrafı image/jpeg ile gönderin' });
     }
     // Magic byte kontrolü: PDF dosyaları "%PDF-" ile başlar
-    if (body.subarray(0, 5).toString('latin1') !== '%PDF-') {
-      return res.status(400).json({ error: 'Geçerli bir PDF dosyası değil' });
+    const resim = resimTuru(body);
+    if (!resim && body.subarray(0, 5).toString('latin1') !== '%PDF-') {
+      return res.status(400).json({ error: 'Geçerli bir PDF, JPG, PNG ya da WebP dosyası değil' });
     }
+    const uzanti = resim ? resim.uzanti : '.pdf';
 
     // Dosya adı temizliği: path bileşenlerini at, tehlikeli karakterleri değiştir.
     // path.win32.basename hem '/' hem '\' ayraçlarını işler — POSIX'te de
@@ -41,14 +46,13 @@ router.post('/', rawPdf, async (req, res, next) => {
       .replace(/[^\w.\- çğıöşüÇĞİÖŞÜ]/g, '_')
       .replace(/^\.+/, '')
       .trim();
-    if (!ad || ad === '.pdf') ad = 'belge.pdf';
-    if (!/\.pdf$/i.test(ad)) ad += '.pdf';
+    ad = `${ad.replace(/\.(?:pdf|jpe?g|png|webp)$/i, '') || 'belge'}${uzanti}`;
 
     fs.mkdirSync(UPLOAD_DIR, { recursive: true });
     let hedef = path.join(UPLOAD_DIR, ad);
     if (fs.existsSync(hedef)) {
       // Aynı adla ikinci yükleme: üzerine yazma, zaman damgasıyla ayrıştır
-      hedef = path.join(UPLOAD_DIR, ad.replace(/\.pdf$/i, `-${Date.now()}.pdf`));
+      hedef = path.join(UPLOAD_DIR, `${ad.slice(0, -uzanti.length)}-${Date.now()}${uzanti}`);
     }
     fs.writeFileSync(hedef, body);
 
@@ -56,7 +60,7 @@ router.post('/', rawPdf, async (req, res, next) => {
     const db = getDb();
     const kaynaklar = () => db.prepare('SELECT DISTINCT kaynak_dosya FROM documents').all().map((d) => d.kaynak_dosya);
     const oncekiler = kaynaklar();
-    const sonuc = await ingestPdf(db, hedef, kaynak_dosya, {
+    const sonuc = await (resim ? ingestFotograf : ingestPdf)(db, hedef, kaynak_dosya, {
       elleDuzeltileniEz: req.query.uzerine_yaz === '1',
     });
     // Hiçbir kayıt bu kopyaya bağlanmadıysa az önce yazılan dosya artık gereksiz.

@@ -7,7 +7,7 @@ const { clampInt, likeContains, siralamaSql, karOrani } = require('../sorguYardi
 const { xlsxGonder } = require('../xlsx');
 const { ayarlariOku, firmaSql, iadeMi } = require('../muhasebe');
 
-const TUR_SIRASI = ['ALIS', 'ALIS_IADE', 'SATIS', 'SATIS_IADE', 'FATURA', 'IADE', 'IRSALIYE'];
+const TUR_SIRASI = ['ALIS', 'ALIS_IADE', 'SATIS', 'SATIS_IADE', 'FATURA', 'IADE', 'FIS', 'IRSALIYE'];
 
 const SIRALAMA = {
   belge_no: 'd.belge_no',
@@ -54,7 +54,7 @@ function kalemleriGetir({ limit = -1, offset = 0, ...sorgu }) {
   for (const g of gruplar) {
     total += g.adet;
     const iade = iadeMi(g.fatura_tipi);
-    const tur = g.belge_tipi === 'IRSALIYE' ? 'IRSALIYE'
+    const tur = g.belge_tipi !== 'FATURA' ? g.belge_tipi
       : g.gelen && !g.giden ? (iade ? 'SATIS_IADE' : 'ALIS')
         : g.giden && !g.gelen ? (iade ? 'ALIS_IADE' : 'SATIS') : (iade ? 'IADE' : 'FATURA');
     const para_birimi = tur === 'IRSALIYE' ? null : g.para_birimi;
@@ -120,7 +120,7 @@ router.get('/disa-aktar.xlsx', (req, res) => {
     { baslik: 'KDV %', tip: 'sayi', genislik: 8, deger: (i) => i.kdv_orani },
     { baslik: 'Tutar', tip: 'para', deger: (i) => i.net_satir_tutari ?? i.mal_hizmet_tutari },
     { baslik: 'Para Birimi', genislik: 11, deger: (i) => i.para_birimi || 'TRY' },
-    { baslik: 'Belge Tipi', genislik: 16, deger: (i) => (i.belge_tipi === 'IRSALIYE' ? 'İrsaliye' : iadeMi(i.fatura_tipi) ? 'İade faturası' : 'Fatura') },
+    { baslik: 'Belge Tipi', genislik: 16, deger: (i) => (i.belge_tipi === 'IRSALIYE' ? 'İrsaliye' : i.belge_tipi === 'FIS' ? 'Fiş' : iadeMi(i.fatura_tipi) ? 'İade faturası' : 'Fatura') },
     { baslik: `Satış Fiyatı (KDV Dahil, %${String(kar).replace('.', ',')} kâr)`, tip: 'para', genislik: 34, deger: satis },
   ], kalemleriGetir({ q, sirala, yon }).data);
 });

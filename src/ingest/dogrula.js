@@ -26,6 +26,8 @@ const ALAN_AGIRLIKLARI = {
   odenecek_tutar: 3,
 };
 
+const FISTE_OLMAYAN = ['ettn', 'alici_unvan', 'alici_vkn_tckn'];
+
 const ZORUNLU_ALANLAR = ['belge_no', 'duzenleme_tarihi', 'ettn', 'odenecek_tutar'];
 
 // İrsaliyede tutar bulunmaz: bu alanların yokluğu eksiklik değildir.
@@ -57,10 +59,25 @@ function validateDocument(header, items) {
     };
   }
 
+  const fis = header.belge_tipi === 'FIS';
+  if (fis || header.belge_tipi === 'SLIP') {
+    if (!header.duzenleme_tarihi) notlar.push('Tarih okunamadı');
+    else if (header.duzenleme_tarihi > new Date().toLocaleDateString('sv-SE')) notlar.push(`Tarih ileri bir gün (${header.duzenleme_tarihi})`);
+  }
+  if (header.belge_tipi === 'SLIP') {
+    // Kart slibi yalnız ödemeyi gösterir: kalem ve KDV yoktur.
+    if (header.odenecek_tutar == null) notlar.push('Tutar okunamadı');
+    if ('satici_unvan' in header && !header.satici_unvan && !header.satici_vkn_tckn) notlar.push('İşyeri okunamadı');
+    return { durum: notlar.length ? 'SUPHELI' : 'BASARILI', notlar, uyarilar, skor: Math.max(0, 100 - 25 * notlar.length) };
+  }
+  if (fis && header.hesaplanan_kdv_toplam == null) notlar.push('KDV toplamı okunamadı');
+
   let skor = 0;
   for (const [alan, agirlik] of Object.entries(ALAN_AGIRLIKLARI)) {
     if (header[alan] != null && header[alan] !== '') skor += agirlik;
   }
+  // Yazar kasa fişinde ETTN ve alıcı bulunmaz; eksiklik sayılmaz.
+  if (fis) for (const alan of FISTE_OLMAYAN) if (!header[alan]) skor += ALAN_AGIRLIKLARI[alan];
   if (items.length > 0) skor += 10;
 
   const fiyatsizIrsaliye = header.belge_tipi === 'IRSALIYE'
@@ -199,6 +216,7 @@ function validateDocument(header, items) {
   // --- Zorunlu alanlar ve kimlik numarası doğrulaması ---
   for (const alan of ZORUNLU_ALANLAR) {
     if (fiyatsizIrsaliye && TUTAR_ALANLARI.includes(alan)) continue;
+    if (fis && FISTE_OLMAYAN.includes(alan)) continue;
     if (header[alan] == null || header[alan] === '') uyarilar.push(`Eksik alan: ${alan}`);
   }
   for (const alan of ['satici_vkn_tckn', 'alici_vkn_tckn']) {

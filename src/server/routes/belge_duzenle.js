@@ -16,7 +16,7 @@ const {
 // satici_id/alici_id, kaynak_dosya ve olusturma_tarihi bilinçli olarak dışarıda:
 // taraf düzeltmesi /api/taraflar üzerinden yapılır, kaynak dosya ingest'in işidir.
 const BELGE_SEMASI = {
-  belge_tipi: kumeden(['FATURA', 'IRSALIYE']),
+  belge_tipi: kumeden(['FATURA', 'IRSALIYE', 'FIS', 'SLIP']),
   belge_no: metinVeyaNull(100),
   ettn: metinVeyaNull(50),
   duzenleme_tarihi: isoTarihVeyaNull,
@@ -216,7 +216,7 @@ router.post('/:id/revalidate', (req, res) => {
 
   const items = db.prepare('SELECT * FROM items WHERE document_id = ? ORDER BY sira_no, id').all(id);
 
-  if (doc.mal_hizmet_toplam_tutari == null && items.length === 0) {
+  if (doc.belge_tipi !== 'SLIP' && doc.mal_hizmet_toplam_tutari == null && items.length === 0) {
     return res.status(400).json({ error: 'Doğrulanacak veri yok: belgede toplam tutar ve kalem bulunmuyor' });
   }
 

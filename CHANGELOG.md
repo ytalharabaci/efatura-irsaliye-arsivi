@@ -5,6 +5,18 @@ Bu projedeki dikkate değer değişiklikler bu dosyada belgelenir.
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına,
 sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [1.10.0] - 2027-01-01
+
+### Eklendi
+
+- **Fiş ve slip fotoğrafı okuma**: yazar kasa fişi, e-Arşiv slibi ve kart slibinin JPG, PNG ya da WebP fotoğrafı **Belge Yükle** sekmesinden yüklenir, yapay zeka okur, tutarlar yerelde denetlenir. Fotoğraf maskelenmeden sağlayıcıya gönderilir.
+- **Fiş** ve **Kart slibi** belge tipleri. Fişler KDV özetinde alışa girer, cariye girmez; kart slipleri hiçbir hesaba girmez.
+
+### Değiştirildi
+
+- **PDF Yükle** sekmesinin adı **Belge Yükle** oldu.
+- Yedek ve silme fotoğrafları da kapsar.
+
 ## [1.9.1] - 2027-01-01
 
 ### Düzeltildi

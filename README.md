@@ -18,6 +18,9 @@ render edilmiş, metin katmanı (text layer) gömülü PDF'lerdir. Bu yüzden ka
 `pdftotext -layout` (poppler-utils) ile doğrudan ve güvenilir şekilde çıkarılabilir.
 OCR (Tesseract vb.) hem gereksizdir hem de daha hataya açık bir yaklaşım olurdu.
 
+Yazar kasa fişi ve slip gibi yalnız kağıtta olan belgelerin fotoğrafı ise yapay zekaya
+okutulur (bkz. [Fiş ve slip fotoğrafları](#fiş-ve-slip-fotoğrafları)).
+
 ## Özellikler
 
 - PDF metin katmanından (OCR'sız) başlık ve kalem (satır) bilgisi çıkarma
@@ -25,7 +28,7 @@ OCR (Tesseract vb.) hem gereksizdir hem de daha hataya açık bir yaklaşım olu
   şablon farklılıklarına uyum sağlayan adapter tabanlı parser mimarisi
 - Kalem toplamlarının fatura geneliyle tutarlılık kontrolü (otomatik doğrulama)
 - Toplu (batch) PDF işleme — bir klasördeki yüzlerce belgeyi tek seferde içe aktarma
-- Panelden PDF yükleme: **PDF Yükle** sekmesine sürükle-bırak ile tek/çoklu
+- Panelden yükleme: **Belge Yükle** sekmesine sürükle-bırak ile tek/çoklu
   belge yüklenir, aynı parse hattından geçip sonucu (başarılı/şüpheli/hatalı/
   tanınmayan) anında gösterilir; dosyalar `data/uploads/` altında saklanır
 - SQLite veritabanı, sorgulanabilir yapı (belge no, tarih, satıcı/alıcı, ürün/hizmet
@@ -58,6 +61,8 @@ OCR (Tesseract vb.) hem gereksizdir hem de daha hataya açık bir yaklaşım olu
   aynı ürün tek üründe birleştirilebilir (1 koli = 12 adet gibi)
 - **KDV özeti** (**KDV** sekmesi): ay ay hesaplanan ve indirilecek KDV, oran kırılımı,
   tevkifat ve iadeler ayrı
+- **Fiş ve slip fotoğrafı**: yazar kasa fişi, e-Arşiv ve kart slibi fotoğrafını yapay zeka
+  okur; tutarlar yerelde denetlenir
 - **Cari takip** (**Cari** sekmesi): firma bazında borç/alacak, vadesi geçen tutar,
   ödeme ve tahsilat girişi, dönem dökümü
 - **İrsaliye takibi** (**İrsaliyeler** sekmesi): faturası henüz görünmeyen irsaliyeler,
@@ -174,7 +179,7 @@ Her PDF için kaynaklar güven sırasıyla denenir:
      devre dışı kalır.
    - `LLM_DIRECT_EXTRACT=true` ve **yerel** bir LLM (Ollama vb.) tanımlıysa,
      kod üretimi de başarısız olduğunda tam metinden doğrudan JSON çıkarım
-     yapılır. Bulut sağlayıcıya maskesiz metin gönderimi kod düzeyinde engellidir.
+     yapılır. Bulut sağlayıcıya maskesiz metin gönderimi kod düzeyinde engellidir (fotoğraf yüklemesi hariç).
 
 ### İskonto ve KDV hesabı
 
@@ -208,6 +213,21 @@ Bu ekranlar için bir kez firmanızın VKN'sini girin (panelde **Firma Ayarları
   firmanın dökümünde "Devreden borç/alacak" olarak ekleyin.
 - Para birimi, kur, tevkifat, stopaj, vade ve irsaliye no 1.8.0'dan beri okunur. Daha önce
   arşivlenmiş belgelerde dolması için PDF'leri yeniden okutun: `npm run aktar -- --dir data/uploads`.
+
+### Fiş ve slip fotoğrafları
+
+**Belge Yükle** sekmesine JPG, PNG ya da WebP bırakın. Görüntü okuyabilen bir model gerekir;
+varsayılan Gemini modelleri okur. Taranmış PDF ve komut satırından toplu aktarma bu yolu kullanmaz.
+
+- **Fiş**: satırlar KDV'den arındırılır ve KDV özetinde alışa eklenir. Cariye girmez (peşin ödenmiştir).
+  Her fişin KDV'si indirilemez; mali müşavirinize danışın.
+- **e-Arşiv slibi**: fatura olarak kaydolur. Aynı ETTN'li PDF arşivdeyse kayıt değişmez.
+- **Kart slibi**: yalnız ödeme kanıtı olarak saklanır, hesaba girmez.
+- Toplamı, KDV'si, tarihi ya da vergi numarası tutmayan ve modelin emin olmadığı belge
+  **Gözden Geçir** listesine düşer. Kendi içinde tutarlı bir yanlış okuma yakalanamaz; kağıdı saklayın.
+- **Gizlilik**: fotoğraf maskelenemez, yapılandırdığınız sağlayıcıya olduğu gibi gönderilir. Şahıs
+  işletmesinin fişindeki vergi numarası TC kimlik numarası olabilir. Göndermemek için fotoğraf
+  yüklemeyin ya da yerel bir görüntü modeli kullanın (`LLM_PROVIDER=custom`).
 
 ### Google Gemini (ücretsiz katman)
 

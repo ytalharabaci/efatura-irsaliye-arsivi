@@ -81,9 +81,16 @@ function runMigrations(db) {
     .filter((f) => f.endsWith('.sql'))
     .sort();
 
-  for (const file of files) {
-    if (applied.has(file)) continue;
+  const bekleyen = files.filter((f) => !applied.has(f));
+  if (!bekleyen.length) return;
+  // Tabloyu yeniden kuran göçte DROP TABLE, bağlı satırları (kalemler) da siler;
+  // yabancı anahtarlar yalnız işlem dışındayken kapatılabilir.
+  db.exec('PRAGMA foreign_keys = OFF');
+  try { gocleriUygula(db, bekleyen); } finally { db.exec('PRAGMA foreign_keys = ON'); }
+}
 
+function gocleriUygula(db, files) {
+  for (const file of files) {
     const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');
     db.exec('BEGIN');
     try {

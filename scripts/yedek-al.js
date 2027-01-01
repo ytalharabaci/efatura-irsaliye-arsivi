@@ -16,7 +16,7 @@ const fs = require('fs');
 try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* ayar dosyası yok */ }
 const { createHash } = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
-const { kaynakPdfYolu, yuklemeKlasorunde, UPLOAD_DIR } = require('../src/server/kaynakPdf');
+const { KAYNAK_RE, kaynakPdfYolu, yuklemeKlasorunde, UPLOAD_DIR } = require('../src/server/kaynakPdf');
 
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'arsiv.sqlite');
 const BACKUP_DIR = process.env.BACKUP_DIR ||
@@ -50,7 +50,7 @@ const db = new DatabaseSync(DB_PATH, { readOnly: true });
 let kaynaklar;
 try {
   db.exec(`VACUUM INTO '${tmp.replace(/'/g, "''")}'`);
-  kaynaklar = db.prepare("SELECT DISTINCT kaynak_dosya FROM documents WHERE kaynak_dosya LIKE '%.pdf'").all().map((d) => d.kaynak_dosya);
+  kaynaklar = db.prepare("SELECT DISTINCT kaynak_dosya FROM documents").all().map((d) => d.kaynak_dosya).filter((k) => KAYNAK_RE.test(k));
 } finally {
   db.close();
 }

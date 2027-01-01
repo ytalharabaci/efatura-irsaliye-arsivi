@@ -60,7 +60,7 @@ function checkSchema(result) {
     const v = header[f];
     if (v != null && !isNum(v)) hatalar.push(`header.${f} sayı olmalı (${JSON.stringify(v)})`);
   }
-  if (header.belge_tipi != null && !['FATURA', 'IRSALIYE'].includes(header.belge_tipi)) {
+  if (header.belge_tipi != null && !['FATURA', 'IRSALIYE', 'FIS', 'SLIP'].includes(header.belge_tipi)) {
     hatalar.push(`header.belge_tipi geçersiz (${header.belge_tipi})`);
   }
   if (header.duzenleme_tarihi != null && !ISO_DATE_RE.test(header.duzenleme_tarihi)) {
