@@ -1770,6 +1770,7 @@ $('modal-icerik').addEventListener('click', async (e) => {
 // --- İlk yükleme ---------------------------------------------------------
 
 muhasebeyiKur();
+guncellemeyiIzle();
 adresiUygula();
 refreshGozdenBadge();
 if (adrestekiBelge()) openDetail(adrestekiBelge());     // yeni sekmede açılan belge bağlantısı

@@ -32,6 +32,8 @@
     </div>
   </header>
 
+  <div id="guncelleme" role="status"></div>
+
   <!-- BELGELER SEKMESI -->
   <section id="tab-belgeler" class="tab active">
     <div class="filters">
@@ -205,7 +207,7 @@
     <nav id="gozden-pagination" class="pagination" aria-label="Gözden geçirme sayfaları"></nav>
   </section>
 
-  <footer>Kısayollar: <kbd>/</kbd> ara · <kbd>↑</kbd> <kbd>↓</kbd> satır seç · <kbd>Enter</kbd> aç · <kbd>←</kbd> <kbd>→</kbd> önceki/sonraki belge · <kbd>Ctrl</kbd>+<kbd>S</kbd> kaydet · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> kaydet ve sonrakine geç · <kbd>Esc</kbd> kapat</footer>
+  <footer>Kısayollar: <kbd>/</kbd> ara · <kbd>↑</kbd> <kbd>↓</kbd> satır seç · <kbd>Enter</kbd> aç · <kbd>←</kbd> <kbd>→</kbd> önceki/sonraki belge · <kbd>Ctrl</kbd>+<kbd>S</kbd> kaydet · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> kaydet ve sonrakine geç · <kbd>Esc</kbd> kapat<span id="surum"></span></footer>
 
   <!-- BELGE DETAY MODAL -->
   <div id="modal-overlay" class="hidden">
@@ -220,6 +222,7 @@
 
   <div id="toast" class="hidden" role="status" aria-live="polite"></div>
 
+  <script src="guncelleme.js"></script>
   <script src="muhasebe.js"></script>
   <script src="app.js"></script>
 </body>

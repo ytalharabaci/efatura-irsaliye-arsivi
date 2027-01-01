@@ -1,7 +1,7 @@
 # e-Fatura / e-İrsaliye Arşivi — Windows Kurulum Rehberi
 
 Bu paket, uygulamayı ve tüm Node.js bağımlılıklarını içerir — internet
-bağlantısı yalnızca Node.js'i indirmek için gerekir.
+bağlantısı yalnızca Node.js'i indirmek ve programı güncellemek için gerekir.
 
 ## Ön koşul
 
@@ -16,9 +16,11 @@ kurmanız gerekmez.
    *Servis kuracaksanız klasörü sonradan taşımayın.*
 2. **`KUR.bat`** dosyasına çift tıklayın.
 3. Sihirbaz ön koşulları denetler, **yapay zeka API anahtarını** (Google Gemini önerilir) sorar ve ardından çalıştırma seçeneği sunar:
-   - **Deneme**: sunucuyu hemen başlatır → <http://localhost:8888>
-   - **Windows servisi** (önerilen): bilgisayar her açıldığında otomatik
-     başlar. Tek bir UAC (yönetici) onayı ister; kurum ağına açık kurulumda
+   - **Normal kullanım**: programı açar ve paneli tarayıcıda gösterir. Sonraki
+     açılışlarda **`BASLAT.bat`** dosyasına çift tıklayın (masaüstüne kısayolunu
+     koyabilirsiniz). Açılan siyah pencereyi kapatınca program da kapanır.
+   - **Windows servisi**: bilgisayar her açıldığında otomatik başlar; ağdaki
+     başka bilgisayarlar da paneli kullanacaksa bunu seçin. Tek bir UAC (yönetici) onayı ister; kurum ağına açık kurulumda
      panel parolası belirlemeniz önerilir. Güvenlik duvarı kuralı (yalnızca
      yerel alt ağ, TCP 8888) otomatik eklenir.
 
@@ -59,11 +61,27 @@ maskelenmiş (uydurma değerli) metin gönderir.
 
 ## Güncelleme (yeni sürüme geçiş)
 
-Servis ayarları kurulum anında servise gömülür; sonradan değiştirmek veya
-yeni sürüme geçmek için servis kaldırılıp yeniden kurulur:
+Program açılınca ve açık kaldıkça saatte bir yeni sürüm olup olmadığına bakar.
+Varsa panelin üstünde **Yeni sürüm var** uyarısı ve **Güncelle** düğmesi çıkar;
+siz basmadan hiçbir şey kurulmaz. Basınca program yeni sürümü indirir,
+arşivinizin bir kopyasıyla dener, kendini yeniler ve sayfayı yeniden açar.
+
+- Belgelerinize, `data\` klasörüne ve ayarlarınıza dokunulmaz. Veritabanının
+  yedeği önce `data\guncelleme-yedekleri\` klasörüne alınır (son üçü tutulur).
+- İndirme bozuksa ya da yeni sürüm açılmazsa eski sürüm çalışmaya devam eder.
+- Sürüm denetiminde GitHub'a yalnız "son sürüm ne" diye sorulur; belge ya da
+  firma bilgisi gönderilmez. Denetimi kapatmak için `.env` dosyasına
+  `GUNCELLEME_KAPALI=1` yazın (servis için kurulumdan önce ortam değişkeni olarak verin).
+
+### Elle güncelleme (1.8.0 ve öncesinden geçiş ya da servis ayarını değiştirme)
+
+1.8.0 ve öncesinde Güncelle düğmesi yoktur; bir kez elle geçilir. Servis
+kullanmıyorsanız 1. ve 2. adımdan sonra `BASLAT.bat` ile açmanız yeterlidir.
+Servis ayarları kurulum anında servise gömüldüğü için servis yeniden kurulur:
 
 1. Yeni sürüm zip'ini ayrı bir klasöre çıkarın (eski klasörün üzerine yazmayın).
-2. `data\` klasörünü (veritabanı + PDF'ler) eski kurulumdan yeni klasöre kopyalayın.
+2. `data\` klasörünü (veritabanı + PDF'ler) ve varsa `.env` dosyasını eski kurulumdan
+   yeni klasöre kopyalayın. Önce eski programı kapatın.
 3. Yeni klasörde `KUR.bat`'ı çalıştırın — servis zaten kuruluysa sihirbaz
    sorar ve onayınızla eskisini kaldırıp yenisini kurar.
 4. Zamanlanmış yedek veya aktarım görevi kullanıyorsanız yeni klasörde yeniden
@@ -99,12 +117,15 @@ silmeden önce yedeklemeyi unutmayın.
 
 - **"node tanınmıyor"** → Node.js kurulu değil veya PATH'te yok; kurun ve
   terminali yeniden açın.
+- **"Program klasörüne yazılamıyor"** (güncellerken) → klasör `Program Files`
+  altındaysa `BASLAT.bat`'ı sağ tıklayıp yönetici olarak çalıştırın.
 - **"pdftotext bulunamadı"** → `vendor\poppler` klasörü eksik; kurulum klasöründe
   `npm run poppler:indir` çalıştırın.
 - **Panel açılmıyor** → `services.msc` içinde *EFaturaArsivServisi* durumunu
-  denetleyin; loglar `src\server\daemon\` klasöründedir.
+  denetleyin; loglar `daemon\` klasöründedir
+  (1.8.0 ve öncesinde `src\server\daemon\`).
 - **Ağdaki başka bilgisayardan erişilemiyor** → servisin ağa açık
   (`HOST=0.0.0.0`) kurulduğundan ve istemcinin aynı alt ağda olduğundan emin
   olun.
 
-Daha fazla bilgi: <https://github.com/yusufarbc/efatura-irsaliye-arsivi>
+Daha fazla bilgi: <https://github.com/ytalharabaci/efatura-irsaliye-arsivi>

@@ -104,6 +104,14 @@ if ($llmKur -ne 'h' -and $llmKur -ne 'H') {
         }
         $env:LLM_API_KEY = $apiKey
         $env:ENABLE_LLM_AUTO_PARSER = 'true'
+        # BASLAT.bat ile sonraki acilislarda da gecerli olsun
+        $envDosya = Join-Path $root '.env'
+        $adlar = 'LLM_PROVIDER', 'LLM_API_KEY', 'GEMINI_API_KEY', 'DEEPSEEK_API_KEY', 'OPENAI_API_KEY', 'GLM_API_KEY'
+        $satirlar = @()
+        if (Test-Path $envDosya) { $satirlar = @(Get-Content $envDosya -Encoding UTF8 | Where-Object { $adlar -notcontains ($_ -split '=')[0].Trim() }) }
+        $satirlar += "LLM_PROVIDER=$provider"
+        if ($provider -eq 'custom') { $satirlar += "LLM_API_KEY=`"$apiKey`"" } else { $satirlar += "$($provider.ToUpper())_API_KEY=`"$apiKey`"" }
+        [IO.File]::WriteAllLines($envDosya, [string[]]$satirlar)
         Write-Host "Anahtar deneniyor..."
         Push-Location $root
         node scripts/llm-dene.js
@@ -122,8 +130,8 @@ if ($llmKur -ne 'h' -and $llmKur -ne 'H') {
 # --- 4. Kurulum tipi seçimi ---
 Write-Host ""
 Write-Host "Kurulum tipi secin:"
-Write-Host "  [1] Deneme / gelistirme: sunucuyu simdi baslat (http://localhost:8888)"
-Write-Host "  [2] Windows servisi olarak kur (onerilen - bilgisayar acilinca otomatik baslar)"
+Write-Host "  [1] Normal kullanim: programi simdi ac (sonra BASLAT.bat ile acarsiniz)"
+Write-Host "  [2] Windows servisi olarak kur (bilgisayar acilinca otomatik baslar, agdan erisilebilir)"
 Write-Host "  [3] Cikis (yalnizca dosyalari birak)"
 $secim = Read-Host "Seciminiz (1/2/3)"
 
@@ -131,9 +139,9 @@ switch ($secim) {
     '1' {
         Write-Host ""
         Write-Host "Sunucu baslatiliyor... Durdurmak icin Ctrl+C." -ForegroundColor Cyan
-        Write-Host "Tarayicida acin: http://localhost:8888"
+        Write-Host "Panel tarayicida acilacak: http://localhost:8888"
         Push-Location $root
-        npm start
+        node --experimental-sqlite --no-warnings baslat.js --tarayici
         Pop-Location
     }
     '2' {
@@ -212,7 +220,7 @@ switch ($secim) {
     default {
         Write-Host ""
         Write-Host "Kurulum tamamlandi (servis kurulmadi)." -ForegroundColor Green
-        Write-Host "Baslatmak icin bu klasorde: npm start"
+        Write-Host "Baslatmak icin: BASLAT.bat"
     }
 }
 

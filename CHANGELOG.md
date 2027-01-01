@@ -5,6 +5,27 @@ Bu projedeki dikkate değer değişiklikler bu dosyada belgelenir.
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına,
 sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [1.9.0] - 2027-01-01
+
+### Eklendi
+
+- **Panelden güncelleme**: yeni sürüm çıkınca panelde uyarı ve **Güncelle** düğmesi görünür. Program paketi GitHub'dan indirir, özetini doğrular, veritabanını yedekler, yeni sürümü arşivin kopyasıyla dener ve kendini yeniler. Yeni sürüm açılmazsa eskisine döner; `data` klasörüne dokunmaz. `GUNCELLEME_KAPALI=1` denetimi kapatır.
+- **`BASLAT.bat`**: servis kurmadan, çift tıklayarak açma.
+- Ayarlar kurulum klasöründeki `.env` dosyasından okunur.
+- Panelin altında sürüm numarası.
+
+### Değiştirildi
+
+- Program `baslat.js` üzerinden başlar (`npm start` aynı). Servis günlükleri artık `daemon\` klasöründedir.
+
+### Düzeltildi
+
+- Kurulum sihirbazında girilen yapay zeka anahtarı, servis kurulmadıysa pencere kapanınca kayboluyordu.
+- Belgelerdeki bağlantılar eski GitHub kullanıcı adını gösteriyordu.
+- Bağımlılıklardaki güvenlik açıkları (`express`, `body-parser`, `proxy-addr`, `qs`).
+
+> 1.8.0 ve öncesinde Güncelle düğmesi yoktur; 1.9.0'a bir kez elle geçilir (bkz. `KURULUM.md`).
+
 ## [1.8.0] - 2027-01-01
 
 ### Eklendi
@@ -341,18 +362,18 @@ sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar
 - **Windows kurulum paketi**: sürüm eklerinde yayınlanan, bağımlılıkları
   paketlenmiş zip + etkileşimli kurulum sihirbazı (`KUR.bat`)
 
-[1.6.0]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.5.5...v1.6.0
-[1.5.5]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.5.4...v1.5.5
-[1.5.4]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.5.3...v1.5.4
-[1.5.3]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.5.2...v1.5.3
-[1.5.2]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.5.1...v1.5.2
-[1.5.1]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.5.0...v1.5.1
-[1.5.0]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.4.1...v1.5.0
-[1.4.1]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.4.0...v1.4.1
-[1.4.0]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.1.2...v1.2.0
-[1.1.2]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.1.1...v1.1.2
-[1.1.1]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.1.0...v1.1.1
-[1.1.0]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/yusufarbc/efatura-irsaliye-arsivi/releases/tag/v1.0.0
+[1.6.0]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.5.5...v1.6.0
+[1.5.5]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.5.4...v1.5.5
+[1.5.4]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.5.3...v1.5.4
+[1.5.3]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.5.2...v1.5.3
+[1.5.2]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.5.1...v1.5.2
+[1.5.1]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.5.0...v1.5.1
+[1.5.0]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.4.1...v1.5.0
+[1.4.1]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.1.2...v1.2.0
+[1.1.2]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.1.1...v1.1.2
+[1.1.1]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/ytalharabaci/efatura-irsaliye-arsivi/releases/tag/v1.0.0

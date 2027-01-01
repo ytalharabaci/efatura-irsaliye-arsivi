@@ -13,6 +13,7 @@
 
 const path = require('path');
 const fs = require('fs');
+try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* ayar dosyası yok */ }
 const { createHash } = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
 const { kaynakPdfYolu, yuklemeKlasorunde, UPLOAD_DIR } = require('../src/server/kaynakPdf');

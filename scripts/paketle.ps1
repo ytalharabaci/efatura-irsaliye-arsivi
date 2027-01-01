@@ -42,7 +42,7 @@ if (-not (Test-Path (Join-Path $stage 'vendor\poppler\bin\pdftotext.exe'))) { th
 Copy-Item (Join-Path $root 'src')     (Join-Path $stage 'src')     -Recurse
 Copy-Item (Join-Path $root 'scripts') (Join-Path $stage 'scripts') -Recurse
 Copy-Item (Join-Path $root 'db')      (Join-Path $stage 'db')      -Recurse
-foreach ($f in 'package.json', 'package-lock.json', 'README.md', 'LICENSE', 'CHANGELOG.md') {
+foreach ($f in 'baslat.js', 'package.json', 'package-lock.json', 'README.md', 'LICENSE', 'CHANGELOG.md') {
     Copy-Item (Join-Path $root $f) $stage
 }
 
@@ -54,6 +54,7 @@ Remove-Item (Join-Path $stage 'scripts\paketle.ps1') -ErrorAction SilentlyContin
 
 # --- Kurulum sihirbazı ve kaldırma aracı ---
 Copy-Item (Join-Path $root 'installer\KUR.bat')    $stage
+Copy-Item (Join-Path $root 'installer\BASLAT.bat') $stage
 Copy-Item (Join-Path $root 'installer\KALDIR.bat') $stage
 Copy-Item (Join-Path $root 'installer\KURULUM.md') $stage
 Copy-Item (Join-Path $root 'installer\kurulum')    (Join-Path $stage 'kurulum') -Recurse

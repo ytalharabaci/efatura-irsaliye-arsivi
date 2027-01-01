@@ -1,7 +1,7 @@
 # e-Fatura / e-İrsaliye Arşivi
 
-[![CI](https://github.com/yusufarbc/efatura-irsaliye-arsivi/actions/workflows/ci.yml/badge.svg)](https://github.com/yusufarbc/efatura-irsaliye-arsivi/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/yusufarbc/efatura-irsaliye-arsivi)](https://github.com/yusufarbc/efatura-irsaliye-arsivi/releases/latest)
+[![CI](https://github.com/ytalharabaci/efatura-irsaliye-arsivi/actions/workflows/ci.yml/badge.svg)](https://github.com/ytalharabaci/efatura-irsaliye-arsivi/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ytalharabaci/efatura-irsaliye-arsivi)](https://github.com/ytalharabaci/efatura-irsaliye-arsivi/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.5-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
@@ -99,10 +99,12 @@ OCR (Tesseract vb.) hem gereksizdir hem de daha hataya açık bir yaklaşım olu
 
 ### Windows — hazır kurulum paketi (önerilen)
 
-1. [Son sürümü indirin](https://github.com/yusufarbc/efatura-irsaliye-arsivi/releases/latest)
+1. [Son sürümü indirin](https://github.com/ytalharabaci/efatura-irsaliye-arsivi/releases/latest)
    (`efatura-irsaliye-arsivi-*-windows.zip`) — Poppler dahil tüm bağımlılıklar pakettedir.
 2. Kalıcı bir klasöre çıkarın (ör. `C:\EFaturaArsivi`).
 3. **`KUR.bat`** dosyasına çift tıklayın; sihirbaz Node.js'i denetler ve isterseniz Windows servisi olarak kurar.
+4. Sonraki açılışlarda **`BASLAT.bat`** dosyasına çift tıklayın. Yeni sürüm çıkınca panelde
+   uyarı ve **Güncelle** düğmesi görünür; verilerinize dokunmadan kendini günceller.
 
 Ayrıntılar paketteki `KURULUM.md` dosyasındadır.
 
@@ -230,6 +232,9 @@ alan bazlı doğruluk raporlar (`-- --verbose` hatalı alanları listeler).
 | `COMPANY_VKN` | — | Kendi VKN'niz (birden çoksa virgülle); panelde girilen Firma Ayarları önceliklidir |
 | `EXTRACTORS_DIR` | `data/extractors` | Üretilen parser'ların dizini |
 | `QR_DISABLED` / `EMBEDDED_XML_DISABLED` | kapalı | İlgili doğrulama kaynağını kapatır |
+| `GUNCELLEME_KAPALI` | — | `1`: yeni sürüm denetimini kapatır |
+
+Bu ayarlar kurulum klasöründeki `.env` dosyasına da yazılabilir (`AD=değer`); ortam değişkeni varsa o geçerlidir.
 
 Elle parser üretmek için: `npm run ayristirici:uret -- <fatura.pdf> [ad]`.
 
@@ -267,7 +272,7 @@ Farklı port: `$env:PORT='3001'`.
 
 Ağa açık kurulumda (`HOST=0.0.0.0`), yalnızca **yerel alt ağa** izin veren
 güvenlik duvarı kuralı (`EFaturaArsivi`, TCP 8888) kurulum sırasında otomatik
-eklenir; `service:uninstall` ile birlikte kaldırılır. Elle eklemek gerekirse:
+eklenir; `servis:kaldir` ile birlikte kaldırılır. Elle eklemek gerekirse:
 
 ```powershell
 netsh advfirewall firewall add rule name="EFaturaArsivi" dir=in action=allow protocol=TCP localport=8888 remoteip=localsubnet

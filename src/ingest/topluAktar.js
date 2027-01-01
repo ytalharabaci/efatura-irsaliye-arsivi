@@ -3,6 +3,7 @@
 
 const path = require('path');
 const fs = require('fs');
+try { process.loadEnvFile(path.join(__dirname, '..', '..', '.env')); } catch { /* ayar dosyası yok */ }
 const { ingestPdf } = require('./belgeAktar');
 const { getDb } = require('../db/db');
 

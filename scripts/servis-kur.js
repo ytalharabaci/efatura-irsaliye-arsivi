@@ -73,7 +73,7 @@ if (process.env.PDFTOTEXT_PATH) {
 // Ayrıştırma / LLM ayarları (bkz. README "Ayrıştırma hattı")
 for (const name of [
   'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'COMPANY_VKN', 'EXTRACTORS_DIR', 'LLM_MAX_ATTEMPTS', 'LLM_MIN_SKOR', 'LLM_TIMEOUT_MS', 'LLM_RETRY_COOLDOWN_HOURS',
-  'LLM_DIRECT_EXTRACT', 'LLM_ENDPOINT_IS_LOCAL', 'QR_DISABLED', 'EMBEDDED_XML_DISABLED',
+  'LLM_DIRECT_EXTRACT', 'LLM_ENDPOINT_IS_LOCAL', 'QR_DISABLED', 'EMBEDDED_XML_DISABLED', 'GUNCELLEME_KAPALI',
 ]) {
   if (process.env[name]) env.push({ name, value: process.env[name] });
 }
@@ -81,7 +81,7 @@ for (const name of [
 const svc = new Service({
   name: 'EFaturaArsivServisi',
   description: 'e-Fatura/e-İrsaliye arşiv web sunucusu.',
-  script: path.join(__dirname, '..', 'src', 'server', 'app.js'),
+  script: path.join(__dirname, '..', 'baslat.js'),
   nodeOptions: ['--experimental-sqlite'],
   workingDirectory: path.join(__dirname, '..'),
   env,
