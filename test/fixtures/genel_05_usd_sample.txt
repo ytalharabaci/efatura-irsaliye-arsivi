@@ -1,0 +1,35 @@
+Örnek Yapı Malzemeleri Sanayi ve                     e-FATURA
+Ticaret A.Ş.
+Sanayi Mah. 12. Cadde No:5
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN: 1234567890
+SAYIN                                                                   Özelleştirme
+Deneme İnşaat Taahhüt Ltd. Şti.                                                      TR1.2
+                                                                        No:
+Cumhuriyet Cad. No:10 D:4
+Çankaya / Ankara                                                        Senaryo:       TICARIFATURA
+Vergi Dairesi: Çankaya                                                  Fatura Tipi:   SATIS
+VKN: 9876543210
+                                                                        Fatura No:     ABC2026000000005
+                                                                        Fatura
+                                                                                       05-11-2026 14:20
+                                                                        Tarihi:
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c905
+
+   Sıra                                                         KDV                         Mal Hizmet
+                  Mal Hizmet           Miktar Birim Fiyat                  KDV Tutarı
+   No                                                           Oranı                         Tutarı
+              Yazılım Lisansı                          149,90                     149,90
+          1                             5 Adet                  %20,00                         749,50 USD
+              Yıllık                                     USD                        USD
+                                               12                                 108,00
+          2 Uzaktan Destek                          45,00 USD   %20,00                         540,00 USD
+                                             Saat                                   USD
+                                                             Mal Hizmet Toplam Tutarı       1.289,50 USD
+                                                                        Toplam İskonto          0,00 USD
+                                                               Hesaplanan KDV(%20)            257,90 USD
+                                                            Vergiler Dahil Toplam Tutar     1.547,40 USD
+                                                                       Ödenecek Tutar       1.547,40 USD
+

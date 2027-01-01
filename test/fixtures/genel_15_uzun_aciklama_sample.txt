@@ -1,0 +1,49 @@
+Örnek Yapı Malzemeleri Sanayi ve                  e-FATURA
+Ticaret A.Ş.
+Sanayi Mah. 12. Cadde No:5
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN: 1234567890
+SAYIN                                                                Özelleştirme
+Deneme İnşaat Taahhüt Ltd. Şti.                                                   TR1.2
+                                                                     No:
+Cumhuriyet Cad. No:10 D:4
+Çankaya / Ankara                                                     Senaryo:          TICARIFATURA
+Vergi Dairesi: Çankaya                                               Fatura Tipi:      SATIS
+VKN: 9876543210
+                                                                     Fatura No:        ABC2026000000015
+                                                                     Fatura
+                                                                                       05-11-2026 14:20
+                                                                     Tarihi:
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c915
+
+                                                                                                     Mal
+ Sıra                                          Birim     İskonto İskonto       KDV        KDV
+              Mal Hizmet             Miktar                                                         Hizmet
+ No                                            Fiyat      Oranı   Tutarı       Oranı     Tutarı
+                                                                                                    Tutarı
+       Paslanmaz Çelik
+       Mutfak Evyesi Çift
+       Gözlü Damlalıklı Sağ
+                                              4.250,00        1.062,50        1.487,50 7.437,50
+     1 120x50 Mat Yüzey              2 Adet            %12,50          %20,00
+                                                    TL              TL              TL       TL
+       Sifon Dahil Montaj
+       Aparatlı Profesyonel
+       Seri
+       Endüstriyel Tip Duvar
+       Bataryası Uzun
+       Gövdeli Krom
+                                              1.899,90                                  1.139,94 5.699,70
+     2 Kaplama Seramik               3 Adet               %0,00   0,00 TL %20,00
+                                                    TL                                        TL       TL
+       Salmastralı Dönebilir
+       Borulu Beş Yıl
+       Garantili Model
+                                                              Mal Hizmet Toplam Tutarı         14.199,70 TL
+                                                                       Toplam İskonto           1.062,50 TL
+                                                               Hesaplanan KDV(%20)              2.627,44 TL
+                                                            Vergiler Dahil Toplam Tutar        15.764,64 TL
+                                                                       Ödenecek Tutar          15.764,64 TL
+

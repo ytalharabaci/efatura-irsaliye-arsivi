@@ -8,18 +8,22 @@
 </head>
 <body>
   <header>
-    <h1>e-Fatura / e-İrsaliye Arşivi</h1>
+    <h1>e-Fatura Arşivi</h1>
     <nav>
-      <button class="tab-btn active" data-tab="belgeler">Belgeler</button>
+      <button class="tab-btn active" data-tab="belgeler" aria-current="page">Belgeler</button>
       <button class="tab-btn" data-tab="kalem-arama">Kalem Arama</button>
+      <button class="tab-btn" data-tab="fiyatlar">Fiyat Takibi</button>
+      <button class="tab-btn" data-tab="kdv">KDV</button>
+      <button class="tab-btn" data-tab="cari">Cari</button>
+      <button class="tab-btn" data-tab="irsaliyeler">İrsaliyeler</button>
       <button class="tab-btn" data-tab="taraflar">Taraflar</button>
       <button class="tab-btn" data-tab="yukle">PDF Yükle</button>
       <button class="tab-btn" data-tab="gozden-gecir">Gözden Geçir <span id="gozden-badge" class="nav-badge hidden"></span></button>
     </nav>
     <div class="header-right">
-      <div class="margin-control" title="Kar Oranı: Alış fiyatı üzerine eklenecek kar yüzdesini belirler (tarayıcıda saklanır)">
-        <label for="profit-margin-input">Kar Oranı (%):</label>
-        <input type="number" id="profit-margin-input" min="0" max="1000" step="1" value="0" />
+      <div class="margin-control" title="Kâr oranı: alış fiyatı üzerine eklenecek kâr yüzdesini belirler (tarayıcıda saklanır)">
+        <label for="profit-margin-input">Kâr Oranı (%):</label>
+        <input type="number" id="profit-margin-input" name="kar_orani" autocomplete="off" min="0" max="1000" step="1" value="0" />
       </div>
       <label class="edit-toggle" title="Düzenleme modu: hatalı parse edilen verileri panelden düzeltmenizi sağlar">
         <input type="checkbox" id="edit-mode-toggle" />
@@ -31,82 +35,192 @@
   <!-- BELGELER SEKMESI -->
   <section id="tab-belgeler" class="tab active">
     <div class="filters">
-      <input type="date" id="f-tarih-bas" title="Başlangıç tarihi" />
-      <span>–</span>
-      <input type="date" id="f-tarih-bit" title="Bitiş tarihi" />
-      <select id="f-tip">
-        <option value="">Tüm tipler</option>
-        <option value="FATURA">Fatura</option>
-        <option value="IRSALIYE">İrsaliye</option>
-      </select>
-      <select id="f-durum">
-        <option value="">Tüm durumlar</option>
-        <option value="BASARILI">Başarılı</option>
-        <option value="SUPHELI">Şüpheli</option>
-        <option value="HATALI">Hatalı</option>
-      </select>
-      <input type="text" id="f-satici" placeholder="Satıcı adı..." />
-      <input type="text" id="f-alici" placeholder="Alıcı adı..." />
-      <input type="text" id="f-belge-no" placeholder="Belge no..." />
+      <label class="filtre"><span>Başlangıç tarihi</span>
+        <input type="date" id="f-tarih-bas" name="tarih_baslangic" autocomplete="off" /></label>
+      <label class="filtre"><span>Bitiş tarihi</span>
+        <input type="date" id="f-tarih-bit" name="tarih_bitis" autocomplete="off" /></label>
+      <label class="filtre"><span>Belge tipi</span>
+        <select id="f-tip" name="belge_tipi" autocomplete="off">
+          <option value="">Tüm tipler</option>
+          <option value="FATURA">Fatura</option>
+          <option value="IRSALIYE">İrsaliye</option>
+        </select></label>
+      <label class="filtre"><span>Durum</span>
+        <select id="f-durum" name="parse_durumu" autocomplete="off">
+          <option value="">Tüm durumlar</option>
+          <option value="BASARILI">Başarılı</option>
+          <option value="SUPHELI">Şüpheli</option>
+          <option value="HATALI">Hatalı</option>
+        </select></label>
+      <label class="filtre"><span>Satıcı</span>
+        <input type="text" id="f-satici" name="satici" list="satici-onerileri" autocomplete="off" placeholder="Örn. Örnek Gıda…" /></label>
+      <label class="filtre"><span>Alıcı</span>
+        <input type="text" id="f-alici" name="alici" list="alici-onerileri" autocomplete="off" placeholder="Örn. Deneme Yapı…" /></label>
+      <label class="filtre"><span>Belge no</span>
+        <input type="text" id="f-belge-no" name="belge_no" autocomplete="off" spellcheck="false" placeholder="Örn. ABC2026…" /></label>
       <button id="btn-ara">Ara</button>
       <button id="btn-temizle" class="btn-gri">Temizle</button>
+      <div class="araliklar" role="group" aria-label="Hazır tarih aralıkları">
+        <button type="button" data-aralik="bu-ay" aria-pressed="false">Bu ay</button>
+        <button type="button" data-aralik="gecen-ay" aria-pressed="false">Geçen ay</button>
+        <button type="button" data-aralik="son-90" aria-pressed="false">Son 90 gün</button>
+        <button type="button" data-aralik="bu-yil" aria-pressed="false">Bu yıl</button>
+        <button type="button" data-aralik="gecen-yil" aria-pressed="false">Geçen yıl</button>
+      </div>
     </div>
+    <datalist id="satici-onerileri"></datalist>
+    <datalist id="alici-onerileri"></datalist>
     <div id="belgeler-sonuc"></div>
-    <div id="pagination" class="pagination"></div>
+    <nav id="pagination" class="pagination" aria-label="Belge sayfaları"></nav>
   </section>
 
   <!-- KALEM ARAMA SEKMESI -->
   <section id="tab-kalem-arama" class="tab">
     <div class="filters">
-      <input type="text" id="kalem-q" placeholder="Ürün/hizmet açıklaması... (en az 2 karakter)" size="40" />
+      <label class="filtre"><span>Ürün/hizmet açıklaması (en az 2 karakter)</span>
+        <input type="text" id="kalem-q" name="kalem" autocomplete="off" placeholder="Örn. fotokopi kağıdı…" size="40" /></label>
       <button id="btn-kalem-ara">Ara</button>
     </div>
     <div id="kalem-sonuc"></div>
-    <div id="kalem-pagination" class="pagination"></div>
+    <nav id="kalem-pagination" class="pagination" aria-label="Kalem sayfaları"></nav>
+  </section>
+
+  <!-- FİYAT TAKİBİ SEKMESI -->
+  <section id="tab-fiyatlar" class="tab">
+    <div class="filters">
+      <label class="filtre"><span>Ürün veya satıcı</span>
+        <input type="text" id="fiyat-q" name="urun" autocomplete="off" placeholder="Örn. toner…" size="40" /></label>
+      <label class="filtre"><span>Uyarı eşiği (%)</span>
+        <input type="number" id="fiyat-esik" name="esik" autocomplete="off" min="0" max="1000" step="1" value="5" /></label>
+      <label class="filtre-onay"><input type="checkbox" id="fiyat-degisen" name="degisen" /> Yalnız fiyatı değişenler</label>
+      <button id="btn-fiyat-ara">Ara</button>
+    </div>
+    <p class="info">Fiyatlar KDV hariç, iskonto düşülmüş net birim fiyattır. Yalnız Başarılı durumdaki faturalar hesaba katılır. Alış geçmişi için satıra tıklayın. Satıcıların farklı ad verdiği aynı ürünü soldaki kutularla seçip birleştirebilirsiniz.</p>
+    <div id="urun-birlestir"></div>
+    <div id="fiyat-sonuc"></div>
+    <nav id="fiyat-pagination" class="pagination" aria-label="Fiyat sayfaları"></nav>
+  </section>
+
+  <!-- KDV ÖZETİ SEKMESI -->
+  <section id="tab-kdv" class="tab">
+    <div class="filters">
+      <label class="filtre"><span>Yıl</span>
+        <select id="kdv-yil" name="yil" autocomplete="off"><option value="">Tüm yıllar</option></select></label>
+      <label class="filtre"><span>Ay</span>
+        <select id="kdv-ay" name="ay" autocomplete="off"><option value="">Tüm aylar</option></select></label>
+      <button type="button" id="btn-kdv-ayar" class="btn-gri">Firma Ayarları</button>
+    </div>
+    <p class="info">Arşivdeki Başarılı faturalardan hesaplanan bir ön kontroldür, beyannamenin yerine geçmez. Yazar kasa fişi gibi arşivde olmayan belgeler, önceki aydan devreden KDV ve geç gelen faturanın işlendiği dönem burada bilinmez.</p>
+    <div id="kdv-ayar"></div>
+    <div id="kdv-sonuc"></div>
+  </section>
+
+  <!-- CARİ SEKMESI -->
+  <section id="tab-cari" class="tab">
+    <div class="filters" id="cari-liste-suzgec">
+      <label class="filtre"><span>Firma veya VKN</span>
+        <input type="text" id="cari-q" name="cari" autocomplete="off" spellcheck="false" placeholder="Örn. Örnek Gıda…" size="32" /></label>
+      <label class="filtre"><span>Durum</span>
+        <select id="cari-durum" name="cari_durum" autocomplete="off">
+          <option value="">Tüm firmalar</option>
+          <option value="geciken">Vadesi geçenler</option>
+          <option value="borc">Borçlu olduklarımız</option>
+          <option value="alacak">Alacaklı olduklarımız</option>
+        </select></label>
+      <button id="btn-cari-ara">Ara</button>
+      <button type="button" id="btn-cari-ayar" class="btn-gri">Firma Ayarları</button>
+    </div>
+    <div class="filters hidden" id="cari-dokum-suzgec">
+      <button type="button" id="btn-cari-geri" class="btn-gri">‹ Tüm Firmalar</button>
+      <label class="filtre"><span>Döküm başlangıcı</span>
+        <input type="date" id="cari-bas" name="dokum_baslangic" autocomplete="off" /></label>
+      <label class="filtre"><span>Döküm bitişi</span>
+        <input type="date" id="cari-bit" name="dokum_bitis" autocomplete="off" /></label>
+      <input type="hidden" id="cari-firma" />
+    </div>
+    <div id="cari-ayar"></div>
+    <div id="cari-sonuc"></div>
+    <nav id="cari-pagination" class="pagination" aria-label="Cari sayfaları"></nav>
+  </section>
+
+  <!-- İRSALİYELER SEKMESI -->
+  <section id="tab-irsaliyeler" class="tab">
+    <div class="filters">
+      <label class="filtre"><span>İrsaliye no, fatura no veya firma</span>
+        <input type="text" id="irsaliye-q" name="irsaliye" autocomplete="off" spellcheck="false" placeholder="Örn. IRS2026…" size="32" /></label>
+      <label class="filtre"><span>Durum</span>
+        <select id="irsaliye-durum" name="irsaliye_durum" autocomplete="off">
+          <option value="bekleyen" selected>Faturası görünmeyenler</option>
+          <option value="olasi">Olası eşleşmeler</option>
+          <option value="faturali">Faturalananlar</option>
+          <option value="takip_disi">Takip dışı</option>
+          <option value="tumu">Tümü</option>
+        </select></label>
+      <label class="filtre"><span>Yön</span>
+        <select id="irsaliye-taraf" name="irsaliye_yon" autocomplete="off">
+          <option value="">Gelen ve giden</option>
+          <option value="gelen">Gelen</option>
+          <option value="giden">Giden</option>
+        </select></label>
+      <button id="btn-irsaliye-ara">Ara</button>
+    </div>
+    <p class="info">Faturanın üzerinde irsaliye numarası yazıyorsa eşleşme kendiliğinden yapılır. Yazmıyorsa aynı firmanın 30 gün içindeki, kalemleri uyan faturası önerilir.</p>
+    <div id="irsaliye-sonuc"></div>
+    <nav id="irsaliye-pagination" class="pagination" aria-label="İrsaliye sayfaları"></nav>
   </section>
 
   <!-- TARAFLAR SEKMESI -->
   <section id="tab-taraflar" class="tab">
     <div class="filters">
-      <input type="text" id="taraf-q" placeholder="Unvan veya VKN/TCKN..." size="40" />
+      <label class="filtre"><span>Unvan veya VKN/TCKN</span>
+        <input type="text" id="taraf-q" name="taraf" autocomplete="off" spellcheck="false" placeholder="Örn. Örnek Gıda veya 1234567890…" size="40" /></label>
       <button id="btn-taraf-ara">Ara</button>
     </div>
-    <p class="info">Satıcı/alıcı kayıtları. Burada yapılan düzeltme, o tarafın geçtiği tüm belgelere yansır.</p>
+    <p class="info">Satıcı/alıcı kayıtları. Burada yapılan düzeltme, o tarafın geçtiği tüm belgelere yansır ve yeni faturalarla geri değişmez.</p>
     <div id="taraf-sonuc"></div>
+    <nav id="taraf-pagination" class="pagination" aria-label="Taraf sayfaları"></nav>
   </section>
 
   <!-- PDF YÜKLE SEKMESI -->
   <section id="tab-yukle" class="tab">
     <div class="ai-info-box">
-      <span class="ai-sparkle">🤖</span>
+      <span class="ai-sparkle" aria-hidden="true">🤖</span>
       <div>
-        <b>Yapay Zeka (LLM Auto-Parser) Desteği Aktif:</b> Standart kurallarla okunamayan tanınmayan bir PDF şablonu yüklendiğinde, sistem otomatik olarak (KVKK maskelemesiyle) o şablona özel yeni bir <b>Parser (Çıkartıcı Kütüphane)</b> üretir ve faturayı başarıyla ayrıştırır.
+        <b id="llm-durum">Yapay zeka desteği</b><br>
+        Faturalar önce yerel kurallarla okunur. Sonuç yetersiz kalırsa ve yapay zeka tanımlıysa, kişisel bilgiler ve tutarlar uydurma değerlerle değiştirilerek o şablona özel bir okuyucu yazdırılır.
       </div>
     </div>
-    <div id="drop-zone">
-      <p class="drop-baslik">PDF dosyalarını buraya sürükleyin<br>veya tıklayıp seçin</p>
-      <p class="drop-alt">e-Fatura / e-İrsaliye PDF'leri (GİB yazdırılabilir görünüm). Aynı ETTN tekrar yüklenirse eski kayıt güncellenir.</p>
-      <input type="file" id="file-input" accept=".pdf,application/pdf" multiple hidden />
-    </div>
+    <button type="button" id="drop-zone">
+      <span class="drop-baslik">PDF dosyalarını pencereye sürükleyin<br>veya tıklayıp seçin</span>
+      <span class="drop-alt">e-Fatura / e-İrsaliye PDF’leri (GİB yazdırılabilir görünüm). Aynı ETTN tekrar yüklenirse eski kayıt güncellenir; elle düzelttiğiniz belgeler size sorulmadan değiştirilmez.</span>
+    </button>
+    <input type="file" id="file-input" name="pdf" aria-label="PDF dosyaları" accept=".pdf,application/pdf" multiple hidden />
     <div id="yukle-sonuc"></div>
   </section>
 
   <!-- GÖZDEN GEÇİR SEKMESI -->
   <section id="tab-gozden-gecir" class="tab">
-    <p class="info">Parse durumu ŞÜPHELİ veya HATALI olan belgeler. Düzenleme modunda belgeyi açıp düzeltin, sonra "Yeniden Doğrula" ile kontrol edin.</p>
+    <p class="info">Okuma durumu Şüpheli veya Hatalı olan belgeler. Belgeyi açıp “Düzenle” ile PDF’e bakarak düzeltin; “Kaydet, Doğrula, Sonrakine Geç” sizi sıradaki belgeye götürür.</p>
     <div id="gozden-sonuc"></div>
+    <nav id="gozden-pagination" class="pagination" aria-label="Gözden geçirme sayfaları"></nav>
   </section>
+
+  <footer>Kısayollar: <kbd>/</kbd> ara · <kbd>↑</kbd> <kbd>↓</kbd> satır seç · <kbd>Enter</kbd> aç · <kbd>←</kbd> <kbd>→</kbd> önceki/sonraki belge · <kbd>Ctrl</kbd>+<kbd>S</kbd> kaydet · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> kaydet ve sonrakine geç · <kbd>Esc</kbd> kapat</footer>
 
   <!-- BELGE DETAY MODAL -->
   <div id="modal-overlay" class="hidden">
-    <div id="modal">
-      <button id="modal-kapat" title="Kapat (Esc)">✕</button>
-      <div id="modal-icerik"></div>
+    <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-baslik" tabindex="-1">
+      <button type="button" id="modal-kapat" aria-label="Kapat" title="Kapat (Esc)">✕</button>
+      <div id="modal-govde">
+        <aside id="pdf-panel" class="hidden" aria-label="Kaynak PDF"></aside>
+        <div id="modal-icerik"></div>
+      </div>
     </div>
   </div>
 
-  <div id="toast" class="hidden"></div>
+  <div id="toast" class="hidden" role="status" aria-live="polite"></div>
 
+  <script src="muhasebe.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

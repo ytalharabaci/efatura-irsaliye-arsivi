@@ -1,6 +1,6 @@
 {
   "name": "efatura-irsaliye-arsivi",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "GİB e-Fatura/e-İrsaliye PDF arşiv ve sorgulama sistemi",
   "main": "src/server/app.js",
   "author": "Yusuf Talha ARABACI",
@@ -15,17 +15,19 @@
   "scripts": {
     "start": "node --experimental-sqlite src/server/app.js",
     "test": "node --experimental-sqlite --test test/*.test.js",
-    "eval": "node --experimental-sqlite scripts/eval-parsers.js",
-    "ingest": "node --experimental-sqlite src/ingest/ingestRunner.js",
-    "generate-parser": "node scripts/generate-parser.js",
-    "backup": "node --experimental-sqlite scripts/backup-db.js",
-    "service:install": "node scripts/service-install.js",
-    "service:uninstall": "node scripts/service-uninstall.js",
-    "task:install-ingest": "node scripts/ingest-task-install.js",
-    "task:uninstall-ingest": "node scripts/ingest-task-uninstall.js",
-    "task:install-backup": "node scripts/backup-task-install.js",
-    "task:uninstall-backup": "node scripts/backup-task-uninstall.js",
-    "pack:win": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-win.ps1"
+    "dogruluk": "node --experimental-sqlite scripts/dogruluk-olc.js",
+    "aktar": "node --experimental-sqlite src/ingest/topluAktar.js",
+    "ayristirici:uret": "node scripts/ayristirici-uret.js",
+    "poppler:indir": "node scripts/poppler-indir.js",
+    "llm:dene": "node scripts/llm-dene.js",
+    "yedek": "node --experimental-sqlite scripts/yedek-al.js",
+    "servis:kur": "node scripts/servis-kur.js",
+    "servis:kaldir": "node scripts/servis-kaldir.js",
+    "gorev:aktarim-kur": "node scripts/aktarim-gorevi-kur.js",
+    "gorev:aktarim-kaldir": "node scripts/aktarim-gorevi-kaldir.js",
+    "gorev:yedek-kur": "node scripts/yedek-gorevi-kur.js",
+    "gorev:yedek-kaldir": "node scripts/yedek-gorevi-kaldir.js",
+    "paketle": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/paketle.ps1"
   },
   "dependencies": {
     "express": "^4.18.2",

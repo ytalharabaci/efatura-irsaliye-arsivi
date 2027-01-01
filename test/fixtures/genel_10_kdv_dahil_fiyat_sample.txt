@@ -1,0 +1,34 @@
+Örnek Yapı Malzemeleri Sanayi ve                  e-Arşiv
+Ticaret A.Ş.
+Sanayi Mah. 12. Cadde No:5                        Fatura
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN: 1234567890
+SAYIN                                                               Özelleştirme
+Deneme İnşaat Taahhüt Ltd. Şti.                                                  TR1.2
+                                                                    No:
+Cumhuriyet Cad. No:10 D:4
+Çankaya / Ankara                                                    Senaryo:       TICARIFATURA
+Vergi Dairesi: Çankaya                                              Fatura Tipi:   SATIS
+VKN: 9876543210
+                                                                    Fatura No:     ABC2026000000010
+                                                                    Fatura
+                                                                                   05-11-2026 14:20
+                                                                    Tarihi:
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c910
+
+  Sıra                                          KDV Dahil Birim    KDV          KDV        Mal Hizmet
+                Mal Hizmet            Miktar
+  No                                                Fiyat          Oranı       Tutarı        Tutarı
+             Kadın Sneaker
+         1                            1 Adet         1.399,90 TL      %20 233,32 TL         1.166,58 TL
+             Beyaz 38
+         2 Spor Çorap 3 lü             2 Çift          100,00 TL      %10     18,18 TL        181,82 TL
+                                                             Mal Hizmet Toplam Tutarı      1.348,40 TL
+                                                                        Toplam İskonto         0,00 TL
+                                                               Hesaplanan KDV(%20)           233,32 TL
+                                                               Hesaplanan KDV(%10)            18,18 TL
+                                                            Vergiler Dahil Toplam Tutar    1.599,90 TL
+                                                                       Ödenecek Tutar      1.599,90 TL
+

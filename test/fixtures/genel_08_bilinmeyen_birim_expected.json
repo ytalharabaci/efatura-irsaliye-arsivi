@@ -1,0 +1,49 @@
+{
+  "header": {
+    "belge_tipi": "FATURA",
+    "belge_no": "ABC2026000000008",
+    "ettn": "00000000-5a77-4c0d-9e21-7b64d0a1c908",
+    "duzenleme_tarihi": "2026-11-05",
+    "satici_vkn_tckn": "1234567890",
+    "alici_vkn_tckn": "9876543210",
+    "satici_unvan": "Örnek Yapı Malzemeleri Sanayi ve Ticaret A.Ş.",
+    "alici_unvan": "Deneme İnşaat Taahhüt Ltd. Şti.",
+    "kdv_matrahi": 15645.35,
+    "hesaplanan_kdv_toplam": 3129.07,
+    "toplam_iskonto": 0,
+    "vergiler_dahil_toplam_tutar": 18774.42,
+    "odenecek_tutar": 18774.42
+  },
+  "items": [
+    {
+      "miktar": 15,
+      "birim": "Top",
+      "birim_fiyat": 132.9,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1993.5,
+      "kdv_orani": 20,
+      "kdv_tutari": 398.7,
+      "aciklama": "ST-001 A4 80 GR Fotokopi Kağıdı 500 LÜ"
+    },
+    {
+      "miktar": 4,
+      "birim": "Makara",
+      "birim_fiyat": 2750.45,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 11001.8,
+      "kdv_orani": 20,
+      "kdv_tutari": 2200.36,
+      "aciklama": "ST-002 Kablo NYM 3x2,5 mm2 100 M"
+    },
+    {
+      "miktar": 30,
+      "birim": "Kutu",
+      "birim_fiyat": 88.335,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 2650.05,
+      "kdv_orani": 20,
+      "kdv_tutari": 530.01,
+      "aciklama": "ST-003 Vida 3,5x25 YSB 1000 LİK"
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # Muhasebe Belge Arşivi & Sorgulama Sistemi - Proje Spesifikasyonu
 
+> Bu belge projenin ilk tasarımını anlatır ve tarihçe olarak tutulur. Güncel
+> özellikler için [README.md](README.md), değişiklikler için
+> [CHANGELOG.md](CHANGELOG.md) esas alınır.
+
 ## Amaç
 
 Yüzlerce e-Fatura ve e-İrsaliye PDF'ini (GİB resmi "yazdırılabilir görünüm" formatı,
@@ -37,7 +41,7 @@ SAYIN
 *****                                                                                        Özelleştirme No:      TR1.2.1
 *****                                            Senaryo:              TICARIFATURA
  *****                                                                                       Fatura Tipi:          SATIS
-*****                                                                                        Fatura No:            RF02026000000007
+*****                                                                                        Fatura No:            ORN2026000000007
                                                                                             Düzenleme Tarihi: 30-06-2026
 E-Posta: *****
                                                                                             Düzenleme
@@ -138,24 +142,24 @@ eşleşmeli. Eşleşmezse belge `SUPHELI` olarak işaretlenip web arayüzünde a
 ```
 src/
   ingest/
-    pdfToText.js        # pdftotext -layout çağrısı (child_process), encoding kontrolü
+    pdfMetni.js        # pdftotext -layout çağrısı (child_process), encoding kontrolü
     extractors/
       index.js           # Hangi extractor kullanılacağına karar veren dispatcher
-      gibStandardInvoice.js   # Yukarıdaki örnek formata göre yazılan ilk extractor
+      gibStandartFatura.js   # Yukarıdaki örnek formata göre yazılan ilk extractor
       gibStandardWaybill.js   # İrsaliye varyantı (örnek geldiğinde eklenecek)
       // İleride yeni entegratör formatları için yeni dosyalar eklenir
-    normalize.js         # Türkçe sayı/tarih normalize fonksiyonları
-    validate.js           # Toplam tutma kontrolü, SUPHELI/BASARILI kararı
-    ingestRunner.js       # Klasördeki tüm PDF'leri tarar, parse eder, DB'ye yazar
+    donustur.js         # Türkçe sayı/tarih normalize fonksiyonları
+    dogrula.js           # Toplam tutma kontrolü, SUPHELI/BASARILI kararı
+    topluAktar.js       # Klasördeki tüm PDF'leri tarar, parse eder, DB'ye yazar
   db/
     schema.sql
     db.js                 # better-sqlite3 bağlantısı
   server/
     app.js                # Express, read-only API endpoint'leri
     routes/
-      documents.js         # GET /api/documents (filtreli liste)
-      documents_detail.js  # GET /api/documents/:id (kalemler dahil detay)
-      items_search.js      # GET /api/items?q=... (kalem bazlı arama, örn. ürün adına göre)
+      belgeler.js         # GET /api/documents (filtreli liste)
+      belge_detay.js  # GET /api/documents/:id (kalemler dahil detay)
+      kalem_arama.js      # GET /api/items?q=... (kalem bazlı arama, örn. ürün adına göre)
   web/                     # Basit frontend (React veya vanilla — tercihe göre)
 ```
 
@@ -259,7 +263,7 @@ upsert mantığı kurulmalı (var olan kaydı silip yeniden yazma veya güncelle
 
 ## Toplu İşleme (Ingest) Akışı
 
-CLI script: `node src/ingest/ingestRunner.js --dir ./belgeler`
+CLI script: `node src/ingest/topluAktar.js --dir ./belgeler`
 - Klasördeki tüm `.pdf` dosyalarını bulur
 - Her biri için: `pdftotext -layout` çalıştırır → ham metni extractor dispatcher'a
   verir → header+items çıkarır → validate eder → DB'ye yazar (ETTN varsa upsert)
@@ -283,10 +287,10 @@ CLI script: `node src/ingest/ingestRunner.js --dir ./belgeler`
 ## Yol Haritası (Claude Code için adım adım)
 
 1. Proje iskeleti (package.json, klasör yapısı, SQLite şema migration)
-2. `pdfToText.js` + ilk extractor (`gibStandardInvoice.js`) — yukarıdaki örnek
+2. `pdfMetni.js` + ilk extractor (`gibStandartFatura.js`) — yukarıdaki örnek
    PDF ile birebir test edilip header+1 kalem doğru çıkana kadar iterasyon
-3. `normalize.js` (TR sayı/tarih formatları) + `validate.js` (toplam tutma kontrolü)
-4. `ingestRunner.js` CLI — tek dosya ve klasör modunda çalışsın
+3. `donustur.js` (TR sayı/tarih formatları) + `dogrula.js` (toplam tutma kontrolü)
+4. `topluAktar.js` CLI — tek dosya ve klasör modunda çalışsın
 5. Birkaç farklı gerçek örnek (irsaliye + farklı entegratör faturası) eklenince
    extractor'lar genişletilir
 6. Express API + basit frontend (liste, detay, arama, gözden geçirme kuyruğu)

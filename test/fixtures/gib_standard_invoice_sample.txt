@@ -15,9 +15,9 @@ SAYIN
 A.Ş.                                                                                        Özelleştirme No:      TR1.2.1
 200 Sokak No:1 D:1 Örnekmah - Örnekilçe - Örnekşehir                                        Senaryo:              TICARIFATURA
  Örnekilçe / Örnekşehir                                                                     Fatura Tipi:          SATIS
-Türkiye                                                                                     Fatura No:            RF02026000000007
+Türkiye                                                                                     Fatura No:            ORN2026000000007
                                                                                             Düzenleme Tarihi: 30-06-2026
-E-Posta: muhasebe@ornekbilisim.com
+E-Posta: muhasebe@bilisim1.example
                                                                                             Düzenleme
 Vergi Dairesi: Merkez Vergi Dairesi                                                                               10:09:13
                                                                                             Zamanı:

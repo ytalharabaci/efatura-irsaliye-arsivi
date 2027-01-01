@@ -4,10 +4,15 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
+const os = require('node:os');
 const { DatabaseSync } = require('node:sqlite');
+
+// Gerçek arşive (data/arsiv.sqlite) dokunmamak için geçici veritabanı; db modülünden ÖNCE ayarlanmalı.
+process.env.DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'efatura-iskonto-')), 'test.sqlite');
+
 const { getDb } = require('../src/db/db');
-const { extract } = require('../src/ingest/extractors/gibStandardInvoice');
-const { upsertDocument } = require('../src/ingest/ingestCore');
+const { extract } = require('../src/ingest/extractors/gibStandartFatura');
+const { upsertDocument } = require('../src/ingest/belgeAktar');
 
 test('0003 Migration ve İskonto/Matrah Hesaplama Testi', () => {
   const db = getDb();
@@ -22,7 +27,7 @@ test('0003 Migration ve İskonto/Matrah Hesaplama Testi', () => {
   assert.ok(docCols.includes('kdv_matrahi'), 'documents.kdv_matrahi sütunu olmalı');
 });
 
-test('gibStandardInvoice: İskonto ve KDV Matrahı Doğru Hesaplanmalı', () => {
+test('gibStandartFatura: İskonto ve KDV Matrahı Doğru Hesaplanmalı', () => {
   const samplePath = path.join(__dirname, 'fixtures', 'gib_standard_invoice_sample.txt');
   const sampleText = fs.readFileSync(samplePath, 'utf8');
 

@@ -25,7 +25,7 @@ Vergi Dairesi:                                                                  
 TCKN: 22222222222                                                                           Fatura Tipi:            SATIS
 HIZMETNO: 1234567                                                                           Fatura No:              ADU2026000000001
                                                                                             Fatura Tarihi:          20-03-2026
-ETTN: be730da7-916d-41f6-adcb-8dcae0118932
+ETTN: 00000000-0000-4000-8000-0000000000a2
 
 
 

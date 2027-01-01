@@ -1,0 +1,195 @@
+Örnek Yapı Malzemeleri Sanayi ve                  e-FATURA
+Ticaret A.Ş.
+Sanayi Mah. 12. Cadde No:5
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN: 1234567890
+SAYIN                                                               Özelleştirme
+Deneme İnşaat Taahhüt Ltd. Şti.                                                  TR1.2
+                                                                    No:
+Cumhuriyet Cad. No:10 D:4
+Çankaya / Ankara                                                    Senaryo:       TICARIFATURA
+Vergi Dairesi: Çankaya                                              Fatura Tipi:   SATIS
+VKN: 9876543210
+                                                                    Fatura No:     ABC2026000000009
+                                                                    Fatura
+                                                                                   05-11-2026 14:20
+                                                                    Tarihi:
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c909
+
+  Sıra                                                Birim      KDV           KDV         Mal Hizmet
+                    Mal Hizmet               Miktar
+  No                                                  Fiyat      Oranı        Tutarı         Tutarı
+             Hırdavat Ürünü Kod A
+         1                                   1 Adet   13,37 TL   %10,00        1,34 TL         13,37 TL
+             Serisi
+             Hırdavat Ürünü Kod B
+         2                                   8 Adet   26,84 TL   %20,00       42,94 TL        214,72 TL
+             Serisi
+             Hırdavat Ürünü Kod C                15
+         3                                            40,31 TL   %20,00 120,93 TL             604,65 TL
+             Serisi                            Adet
+             Hırdavat Ürünü Kod D                22
+         4                                            53,78 TL   %10,00 118,32 TL            1.183,16 TL
+             Serisi                            Adet
+             Hırdavat Ürünü Kod E                29
+         5                                            67,25 TL   %20,00 390,05 TL            1.950,25 TL
+             Serisi                            Adet
+             Hırdavat Ürünü Kod F                36
+         6                                            80,72 TL   %20,00 581,18 TL            2.905,92 TL
+             Serisi                            Adet
+             Hırdavat Ürünü Kod G
+         7                                   3 Adet   94,19 TL   %10,00       28,26 TL        282,57 TL
+             Serisi
+             Hırdavat Ürünü Kod H                10
+         8                                          107,66 TL    %20,00 215,32 TL            1.076,60 TL
+             Serisi                            Adet
+             Hırdavat Ürünü Kod I                17
+         9                                          121,13 TL    %20,00 411,84 TL            2.059,21 TL
+             Serisi                            Adet
+             Hırdavat Ürünü Kod J                24
+      10                                              14,27 TL   %10,00       34,25 TL        342,48 TL
+             Serisi                            Adet
+             Hırdavat Ürünü Kod K                31
+       11                                             27,74 TL   %20,00 171,99 TL             859,94 TL
+             Serisi                            Adet
+             Hırdavat Ürünü Kod L                38
+      12                                              41,21 TL   %20,00 313,20 TL            1.565,98 TL
+             Serisi                            Adet
+     Hırdavat Ürünü Kod M
+13                           5 Adet   54,68 TL   %10,00   27,34 TL    273,40 TL
+     Serisi
+     Hırdavat Ürünü Kod N       12
+14                                    68,15 TL   %20,00 163,56 TL     817,80 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod O       19
+15                                    81,62 TL   %20,00 310,16 TL    1.550,78 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod P       26
+16                                    95,09 TL   %10,00 247,23 TL    2.472,34 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod Q       33
+17                                 108,56 TL     %20,00 716,50 TL    3.582,48 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod R       40
+18                                 122,03 TL     %20,00 976,24 TL    4.881,20 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod S
+19                           7 Adet   15,17 TL   %10,00   10,62 TL    106,19 TL
+     Serisi
+     Hırdavat Ürünü Kod T       14
+20                                    28,64 TL   %20,00   80,19 TL    400,96 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod U       21
+21                                    42,11 TL   %20,00 176,86 TL     884,31 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod V       28
+22                                    55,58 TL   %10,00 155,62 TL    1.556,24 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod W       35
+23                                    69,05 TL   %20,00 483,35 TL    2.416,75 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod X
+24                           2 Adet   82,52 TL   %20,00   33,01 TL    165,04 TL
+     Serisi
+     Hırdavat Ürünü Kod Y
+25                           9 Adet   95,99 TL   %10,00   86,39 TL    863,91 TL
+     Serisi
+     Hırdavat Ürünü Kod Z       16
+26                                 109,46 TL     %20,00 350,27 TL    1.751,36 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod A       23
+27                                 122,93 TL     %20,00 565,48 TL    2.827,39 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod B       30
+28                                    16,07 TL   %10,00   48,21 TL    482,10 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod C       37
+29                                    29,54 TL   %20,00 218,60 TL    1.092,98 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod D
+30                           4 Adet   43,01 TL   %20,00   34,41 TL    172,04 TL
+     Serisi
+     Hırdavat Ürünü Kod E
+31                          11 Adet   56,48 TL   %10,00   62,13 TL    621,28 TL
+     Serisi
+     Hırdavat Ürünü Kod F       18
+32                                    69,95 TL   %20,00 251,82 TL    1.259,10 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod G       25
+33                                    83,42 TL   %20,00 417,10 TL    2.085,50 TL
+     Serisi                   Adet
+     Hırdavat Ürünü Kod H      32
+34                                   96,89 TL    %10,00 310,05 TL    3.100,48 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod I      39
+35                                110,36 TL      %20,00 860,81 TL    4.304,04 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod J
+36                          6 Adet 123,83 TL     %20,00 148,60 TL     742,98 TL
+     Serisi
+     Hırdavat Ürünü Kod K      13
+37                                   16,97 TL    %10,00   22,06 TL    220,61 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod L      20
+38                                   30,44 TL    %20,00 121,76 TL     608,80 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod M      27
+39                                   43,91 TL    %20,00 237,11 TL    1.185,57 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod N      34
+40                                   57,38 TL    %10,00 195,09 TL    1.950,92 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod O
+41                          1 Adet   70,85 TL    %20,00   14,17 TL     70,85 TL
+     Serisi
+     Hırdavat Ürünü Kod P
+42                          8 Adet   84,32 TL    %20,00 134,91 TL     674,56 TL
+     Serisi
+     Hırdavat Ürünü Kod Q      15
+43                                   97,79 TL    %10,00 146,69 TL    1.466,85 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod R      22
+44                                   111,26 TL   %20,00 489,54 TL    2.447,72 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod S      29
+45                                124,73 TL      %20,00 723,43 TL    3.617,17 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod T      36
+46                                   17,87 TL    %10,00   64,33 TL    643,32 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod U
+47                          3 Adet   31,34 TL    %20,00   18,80 TL     94,02 TL
+     Serisi
+     Hırdavat Ürünü Kod V      10
+48                                   44,81 TL    %20,00   89,62 TL    448,10 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod W      17
+49                                   58,28 TL    %10,00   99,08 TL    990,76 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod X      24
+50                                   71,75 TL    %20,00 344,40 TL    1.722,00 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod Y      31
+51                                   85,22 TL    %20,00 528,36 TL    2.641,82 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod Z      38
+52                                   98,69 TL    %10,00 375,02 TL    3.750,22 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod A
+53                          5 Adet 112,16 TL     %20,00 112,16 TL     560,80 TL
+     Serisi
+     Hırdavat Ürünü Kod B      12
+54                                125,63 TL      %20,00 301,51 TL    1.507,56 TL
+     Serisi                  Adet
+     Hırdavat Ürünü Kod C     19
+55                                 18,77 TL     %10,00   35,66 TL        356,63 TL
+     Serisi                 Adet
+                                          Mal Hizmet Toplam Tutarı    76.427,78 TL
+                                                   Toplam İskonto          0,00 TL
+                                              Hesaplanan KDV(%10)      2.067,69 TL
+                                              Hesaplanan KDV(%20)     11.150,18 TL
+                                        Vergiler Dahil Toplam Tutar   89.645,65 TL
+                                                   Ödenecek Tutar     89.645,65 TL
+

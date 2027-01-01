@@ -2,20 +2,20 @@
     Örnek Mahalle 1.Sk. No:No:1/2  
     06000 ÖRNEKKÖY/ ANKARA
     Tel                    : 312 000 00 00
-    E-posta                : ornek_tic55@example.com 
+    E-posta                : ornek_ticr@example.com 
     Vergi Dairesi          : ÖRNEK BAŞKENT VERGİ DAİRESİ                      e-Fatura
     VKN                    : 1111111111
     Mersis No              : 0111111111100001
     Ticaret Sicil No       : 12345
                                                                                                  e-Fatura
     SA YIN
-    AL-SAT GIDA TARIM ÜRÜNLERİ VE TAŞ. TİC. LTDİ ŞTİ.                                            Özelleştirme No    : TR1.2
+    DENEME GIDA TARIM ÜRÜNLERİ VE TAŞ. TİC. LTDİ ŞTİ.                                            Özelleştirme No    : TR1.2
     ÖRNEK MAH DENEME SOKAK CAD. NO:1/A                                                           Senaryo            : TICARIFATURA
-    06000 Örnek, Çankaya /Ankara                                                                 Fatura Tipi        : SATIS
-    TÜRKİYE                                                                                      Fatura No          : ORN2026000000016
-                                                                                                 Fatura Tarihi      : 09- 01- 2026 10:07:32
-    Vergi Dairesi       : ÇANKAYA                                                                İrsaliye No        : 000040930
-    VKN                 : 2222222220                                                             İrsaliye Tarihi    : 09-01-2026
+    06000 Örnek, Örnekçe /Ankara                                                                 Fatura Tipi        : SATIS
+    TÜRKİYE                                                                                      Fatura No          : ORN2026000000101
+                                                                                                 Fatura Tarihi      : 09- 04- 2026 10:20:30
+    Vergi Dairesi       : ÖRNEKÇE                                                                İrsaliye No        : 000091001
+    VKN                 : 2222222220                                                             İrsaliye Tarihi    : 09-04-2026
 
 ETTN                   : 00000000-0000-4000-8000-000000000001
 
@@ -26,37 +26,37 @@ ETTN                   : 00000000-0000-4000-8000-000000000001
     Sıra    Hizmet   Malzeme / Hizmet A çıklaması       Miktar      Birim Fiyat     İskonto     İskonto     KDV Oranı KDV Tutarı      Malzeme / Hizmet
      No      Kodu                                                                    Oranı       Tutarı                                    Tutarı
 
-1          CMC3518 BAĞ TESTERESİ    EĞRİ KILIFLI          12 Adet      85,0000 TL                             %20,00      173,40                 867,00 TL
-                         BUDAMA CMC 3515                                                                                      TL
-                                                                                                                          367,20
-2          MLX1184    SELÜLO ZİK TİNER 3/1 LT             24 Adet      90,0000 TL                             %20,00          TL               1.836,00 TL
-                       SENTETİK TİNER 3/1 LT                                                                              688,50
-3          MLX1188         KÜÇÜK GALO N                   30 Adet    135,0000 TL                              %20,00          TL               3.442,50 TL
-4          MLX1189     SENTETİK TİNER 5/1 LT              36 Adet    220,0000 TL                              %20,00    1.346,40               6.732,00 TL
-                           BÜYÜK GALO N                                                                                       TL
-           MLX6092 SİLİKO
-                           N FİX ALL HIGH TACK                                                                          1.938,00
-5                        SEALANT SLIMFLEX                120 Adet      95,0000 TL                             %20,00          TL               9.690,00 TL
-                       VANTUZ HAVA PO MPALI
-6           507621      BASINÇ GÖ STERGELİ                 5 Adet   1.250,0000 TL                             %20,00    1.062,50               5.312,50 TL
+1          KNK0849 DEY KAZKALAZE    AYLE TURUVRU          12 Adet      86,0000 TL                             %20,00      175,44                 877,20 TL
+                         DIBENE KNK 3515                                                                                      TL
+                                                                                                                          257,04
+2          NRR4495    ZARARA SET KEMAL 3/1 LT             24 Adet      63,0000 TL                             %20,00          TL               1.285,20 TL
+                       ZAMKAKET KEMAL 3/1 LT                                                                              759,90
+3          NRR4499         TAŞAT KERA M                   30 Adet    149,0000 TL                              %20,00          TL               3.799,50 TL
+4          NRR4493     ZAMKAKET KEMAL 5/1 LT              36 Adet    308,0000 TL                              %20,00    1.884,96               9.424,80 TL
+                           DALAT KERA M                                                                                       TL
+           NRR3137 ZERETA
+                           M VER ERR SUKS KEKT                                                                          1.754,40
+5                        ZAEREMK ZRUNVRAR                120 Adet      86,0000 TL                             %20,00          TL               8.772,00 TL
+                       PEMKIS SEPE BA NBERU
+6           812374      DEZUMŞ KÜ ZKALKARE                 5 Adet   1.125,0000 TL                             %20,00      956,25               4.781,25 TL
                                                                                                                               TL
-                              MASTER
-7           507620     VANTUZ HAVA PO MPALI                5 Adet   1.150,0000 TL                             %20,00      977,50               4.887,50 TL
-                              MASTER                                                                                          TL
+                              NEZKAL
+7           812371     PEMKIS SEPE BA NBERU                5 Adet   1.265,0000 TL                             %20,00    1.075,25               5.376,25 TL
+                              NEZKAL                                                                                          TL
 
 
-                                                                              Mal / Hizmet Toplam Tutarı                      :               38.550,00 TL
-                                                                              Toplam İskonto(%15,00)                          :                5.782,50 TL
+                                                                              Mal / Hizmet Toplam Tutarı                      :               40.372,00 TL
+                                                                              Toplam İskonto(%15,00)                          :                6.055,80 TL
                                                                               Toplam Masraf                                   :
-                                                                              Hesaplanan KDV(%20,00)                          :                6.553,50 TL
-                                                                              Vergiler Dahil Toplam Tutar                     :               39.321,00 TL
-                                                                              Ödenecek Tutar                                  :               39.321,00 TL
+                                                                              Hesaplanan KDV(%20,00)                          :                6.863,24 TL
+                                                                              Vergiler Dahil Toplam Tutar                     :               41.179,44 TL
+                                                                              Ödenecek Tutar                                  :               41.179,44 TL
 
 
 
 
             Genel A çıklamalar
-            # Yalnız O tuzDok uzBinÜçYüzYirm iBir TL #
+            # Yalnız O nBinYüzTL O nk uruş #
 
             Örnek Bankası 
             IBAN: TR 0000 0000 0000 0000 0000 0001
@@ -64,20 +64,20 @@ ETTN                   : 00000000-0000-4000-8000-000000000001
     Örnek Mahalle 1.Sk. No:No:1/2  
     06000 ÖRNEKKÖY/ ANKARA
     Tel                    : 312 000 00 00
-    E-posta                : ornek_tic55@example.com 
+    E-posta                : ornek_ticr@example.com 
     Vergi Dairesi          : ÖRNEK BAŞKENT VERGİ DAİRESİ                      e-Fatura
     VKN                    : 1111111111
     Mersis No              : 0111111111100001
     Ticaret Sicil No       : 12345
                                                                                                  e-Fatura
     SA YIN
-    AL-SAT GIDA TARIM ÜRÜNLERİ VE TAŞ. TİC. LTDİ ŞTİ.                                            Özelleştirme No    : TR1.2
+    DENEME GIDA TARIM ÜRÜNLERİ VE TAŞ. TİC. LTDİ ŞTİ.                                            Özelleştirme No    : TR1.2
     ÖRNEK MAH DENEME SOKAK CAD. NO:1/A                                                           Senaryo            : TICARIFATURA
-    06000 Örnek, Çankaya /Ankara                                                                 Fatura Tipi        : SATIS
-    TÜRKİYE                                                                                      Fatura No          : ORN2026000000067
-                                                                                                 Fatura Tarihi      : 28- 01- 2026 12:18:57
-    Vergi Dairesi       : ÇANKAYA                                                                İrsaliye No        : 000041322
-    VKN                 : 2222222220                                                             İrsaliye Tarihi    : 28-01-2026
+    06000 Örnek, Örnekçe /Ankara                                                                 Fatura Tipi        : SATIS
+    TÜRKİYE                                                                                      Fatura No          : ORN2026000000102
+                                                                                                 Fatura Tarihi      : 28- 04- 2026 11:20:30
+    Vergi Dairesi       : ÖRNEKÇE                                                                İrsaliye No        : 000091002
+    VKN                 : 2222222220                                                             İrsaliye Tarihi    : 28-04-2026
 
 ETTN                   : 00000000-0000-4000-8000-000000000002
 
@@ -88,35 +88,35 @@ ETTN                   : 00000000-0000-4000-8000-000000000002
     Sıra    Hizmet   Malzeme / Hizmet A çıklaması       Miktar      Birim Fiyat     İskonto     İskonto     KDV Oranı KDV Tutarı      Malzeme / Hizmet
      No      Kodu                                                                    Oranı       Tutarı                                    Tutarı
 
-1           505210       KO Lİ BANDI ŞEFFAF 40 MT        96 Adet       28,0000 TL                             %20,00       456,96              2.284,80 TL
+1           818741       TA RE DEMBU ÇAVVEV 40 MT        96 Adet       25,0000 TL                             %20,00       408,00              2.040,00 TL
                                                                                                                                TL
-2          MLX6083 SİLİKO N FİX ALL HIGH TACK           480 Adet      135,0000 TL                             %20,00 11.016,00                55.080,00 TL
+2          NRR3190 ZERETA M VER ERR SUKS KEKT           480 Adet      136,0000 TL                             %20,00 11.097,60                55.488,00 TL
                                                                                                                             TL
-                                                                                                                        163,20
-3          MLX1211         HO RTUM EKİ LÜX 1/2           60 Adet       16,0000 TL                             %20,00                             816,00 TL
+                                                                                                                        112,20
+3          NRR4744         SA LKIN ATE RAR 1/2           60 Adet       11,0000 TL                             %20,00                             561,00 TL
                                                                                                                             TL
-4          MLX1032      FALÇATA MALKO X MLX-115          72 Adet       45,0000 TL                             %20,00    550,80                 2.754,00 TL
+4          NRR4107      VERŞEKE NERTA R NRR-448          72 Adet       54,0000 TL                             %20,00    660,96                 3.304,80 TL
                                                                                                                             TL
-5          MLX1033      FALÇATA MALKO X MLX-122          96 Adet       75,0000 TL                             %20,00 1.224,00
-                                                                                                                            TL                 6.120,00 TL
-                           ELDİVEN ÜNİVERSAL                                                                            795,60
-6          MLX0932                                      144 Adet       65,0000 TL                             %10,00                           7.956,00 TL
-                          KIRCIKLI 6121 NO :10                                                                              TL
+5          NRR4100      VERŞEKE NERTA R NRR-477          96 Adet       83,0000 TL                             %20,00 1.354,56
+                                                                                                                            TL                 6.772,80 TL
+                           ARBEPAM AMEPALZER                                                                            563,04
+6          NRR1307                                      144 Adet       46,0000 TL                             %10,00                           5.630,40 TL
+                          TULKUTRU 6121 NO :10                                                                              TL
 
 
-                                                                              Mal / Hizmet Toplam Tutarı                      :               88.248,00 TL
-                                                                              Toplam İskonto(%15,00)                          :               13.237,20 TL
+                                                                              Mal / Hizmet Toplam Tutarı                      :               86.820,00 TL
+                                                                              Toplam İskonto(%15,00)                          :               13.023,00 TL
                                                                               Toplam Masraf                                   :
-                                                                              Hesaplanan KDV(%10,00)                                             795,60 TL
-                                                                              Hesaplanan KDV(%20,00)                          :               13.410,96 TL
-                                                                              Vergiler Dahil Toplam Tutar                     :               89.217,36 TL
-                                                                              Ödenecek Tutar                                  :               89.217,36 TL
+                                                                              Hesaplanan KDV(%10,00)                                             563,04 TL
+                                                                              Hesaplanan KDV(%20,00)                          :               13.633,32 TL
+                                                                              Vergiler Dahil Toplam Tutar                     :               87.993,36 TL
+                                                                              Ödenecek Tutar                                  :               87.993,36 TL
 
 
 
 
             Genel A çıklamalar
-            # Yalnız Sek senDok uzBinİk iYüzO nYedi TL O tuzAltı k uruş #
+            # Yalnız O nBinYüzTL O nk uruş #
 
             Örnek Bankası 
             IBAN: TR 0000 0000 0000 0000 0000 0001
@@ -124,20 +124,20 @@ ETTN                   : 00000000-0000-4000-8000-000000000002
     Örnek Mahalle 1.Sk. No:No:1/2  
     06000 ÖRNEKKÖY/ ANKARA
     Tel                    : 312 000 00 00
-    E-posta                : ornek_tic55@example.com 
+    E-posta                : ornek_ticr@example.com 
     Vergi Dairesi          : ÖRNEK BAŞKENT VERGİ DAİRESİ                            e-Fatura
     VKN                    : 1111111111
     Mersis No              : 0111111111100001
     Ticaret Sicil No       : 12345
                                                                                                       e-Fatura
     SA YIN
-    AL-SAT GIDA TARIM ÜRÜNLERİ VE TAŞ. TİC. LTDİ ŞTİ.                                                 Özelleştirme No    : TR1.2
+    DENEME GIDA TARIM ÜRÜNLERİ VE TAŞ. TİC. LTDİ ŞTİ.                                                 Özelleştirme No    : TR1.2
     ÖRNEK MAH DENEME SOKAK CAD. NO:1/A                                                                Senaryo            : TICARIFATURA
-    06000 Örnek, Çankaya /Ankara                                                                      Fatura Tipi        : SATIS
-    TÜRKİYE                                                                                           Fatura No          : ORN2026000000078
-                                                                                                      Fatura Tarihi      : 30- 01- 2026 11:52:36
-    Vergi Dairesi      : ÇANKAYA                                                                      İrsaliye No        : 000041389
-    VKN                : 2222222220                                                                   İrsaliye Tarihi    : 30-01-2026
+    06000 Örnek, Örnekçe /Ankara                                                                      Fatura Tipi        : SATIS
+    TÜRKİYE                                                                                           Fatura No          : ORN2026000000103
+                                                                                                      Fatura Tarihi      : 30- 04- 2026 12:20:30
+    Vergi Dairesi      : ÖRNEKÇE                                                                      İrsaliye No        : 000091003
+    VKN                : 2222222220                                                                   İrsaliye Tarihi    : 30-04-2026
 
 ETTN                   : 00000000-0000-4000-8000-000000000003
 
@@ -148,79 +148,79 @@ ETTN                   : 00000000-0000-4000-8000-000000000003
     Sıra    Hizmet   Malzeme / Hizmet A çıklaması         Miktar        Birim Fiyat        İskonto   İskonto     KDV Oranı KDV Tutarı      Malzeme / Hizmet
      No      Kodu                                                                           Oranı     Tutarı                                    Tutarı
 
-1           018055   ÇELİK ÇİVİ BEYAZ O LUKLU               40 Kutu           90,0000 TL                           %20,00      612,00               3.060,00 TL
+1           149188   ŞARET ŞEPE DALES A RITRI               40 Kutu           91,0000 TL                           %20,00      618,80               3.094,00 TL
                                5x 100                                                                                              TL
-                      ÇELİK DUBEL GÖ MLEKLİ                                                                                    255,00
-2           501006            10*110                      100 Adet            15,0000 TL                           %20,00          TL               1.275,00 TL
-            540401 DİZAYN ALÇI
-                                  MALASI 35 CM                                                                                 234,60
-3                            AÇIK SAP                       12 Adet          115,0000 TL                           %20,00          TL               1.173,00 TL
-4           530031       HİLTİ UCU 11*210                   20 Adet           35,0000 TL                           %20,00      119,00                 595,00 TL
+                      ŞARET BIDAR KÜ NRATRE                                                                                    289,00
+2           814113            10*110                      100 Adet            17,0000 TL                           %20,00          TL               1.445,00 TL
+            851514 BESELM ERŞU
+                                  NEREZU 35 KN                                                                                 212,16
+3                            EŞUT ZEB                       12 Adet          104,0000 TL                           %20,00          TL               1.060,80 TL
+4           801104       SERKE IKI 11*210                   20 Adet           46,0000 TL                           %20,00      156,40                 782,00 TL
                                                                                                                                    TL
-                                                                                                                               110,50
-5           530152      HİLTİ UCU AHŞAP 12*250              10 Adet           65,0000 TL                           %20,00          TL                 552,50 TL
-                                                                                                                               246,50
-6           530164      HİLTİ UCU AHŞAP 16*500              10 Adet          145,0000 TL                           %20,00          TL               1.232,50 TL
-7           530155      HİLTİ UCU AHŞAP 18*250              10 Adet          100,0000 TL                           %20,00      170,00                 850,00 TL
+                                                                                                                               154,70
+5           801487      SERKE IKI ESÇEB 12*250              10 Adet           91,0000 TL                           %20,00          TL                 773,50 TL
+                                                                                                                               173,40
+6           801435      SERKE IKI ESÇEB 16*500              10 Adet          102,0000 TL                           %20,00          TL                 867,00 TL
+7           801488      SERKE IKI ESÇEB 18*250              10 Adet          140,0000 TL                           %20,00      238,00               1.190,00 TL
                                                                                                                                    TL
-                                                                                                                               170,00
-8           530103       HİLTİ UCU MAX 16*340               10 Adet          100,0000 TL                           %20,00          TL                 850,00 TL
-                                                                                                                               136,00
-9           530709       HSS 5 MM MATKAP UCU              100 Adet             8,0000 TL                           %20,00          TL                 680,00 TL
-10          530715       HSS 8 MM MATKAP UCU                50 Adet           15,0000 TL                           %20,00      127,50                 637,50 TL
+                                                                                                                               238,00
+8           801410       SERKE IKI NER 16*340               10 Adet          140,0000 TL                           %20,00          TL               1.190,00 TL
+                                                                                                                               153,00
+9           801213       SZZ 5 MM NEKTEB IKI              100 Adet             9,0000 TL                           %20,00          TL                 765,00 TL
+10          801248       SZZ 8 MM NEKTEB IKI                50 Adet           17,0000 TL                           %20,00      144,50                 722,50 TL
                                                                                                                                    TL
-                                                                                                                               425,00
-11          023805           İP İSKO TA 10 MM                50 KG           100,0000 TL                           %10,00          TL               4.250,00 TL
-                                                                                                                               467,50
-12          500804       İP İSKO TA 8 MM MASTER              55 KG           100,0000 TL                           %10,00          TL               4.675,00 TL
-13          502603   KUM ELEĞİ 20 KG 8 MM                    3 Adet     1.400,0000 TL                              %20,00      714,00               3.570,00 TL
+                                                                                                                               595,00
+11          170918           EB EZTA KE 10 MM                50 KG           140,0000 TL                           %10,00          TL               5.950,00 TL
+                                                                                                                               654,50
+12          811915       EB EZTA KE 8 MM NEZKAL              55 KG           140,0000 TL                           %10,00          TL               6.545,00 TL
+13          817310   TIN ARAYE 20 KG 8 MM                    3 Adet     1.820,0000 TL                              %20,00      928,20               4.641,00 TL
                                                                                                                                    TL
-14         MLX0512 MAŞALI BO RU ANAHTARI 1 P                 5 Adet          400,0000 TL                           %20,00      340,00               1.700,00 TL
-                     HAKTAŞ DÖ ĞME ÇELİK                                                                                           TL
-15         014500     SÖ KÜ DEMİRİ 100 CM                    20 KG            95,0000 TL                           %20,00      323,00               1.615,00 TL
+14         NRR1847 NEÇERU DA LI EMESKELU 1 B                 5 Adet          440,0000 TL                           %20,00      374,00               1.870,00 TL
+                     SETKEÇ BÜ YNA ŞARET                                                                                           TL
+15         145811     ZÜ TA BANELE 100 KN                    20 KG            76,0000 TL                           %20,00      258,40               1.292,00 TL
                                                                                                                                    TL
-                                                                                                                               184,11
-16         MLX2364         SÖ KÜ DEMİRİ 80 CM              11,4 KG            95,0000 TL                           %20,00          TL                 920,55 TL
-                           YAKAR DEMİR BÜKME                                                                                   276,25
-17          080010           ANAHTARI NO :10                 5 Adet          325,0000 TL                           %20,00          TL               1.381,25 TL
-18          530035          HİLTİ UCU 15*210                10 Adet           55,0000 TL                           %20,00    93,50 TL                 467,50 TL
-19         2001201B        ACAR TEKLİ BATARYA               20 Adet          400,0000 TL                           %20,00    1.360,00               6.800,00 TL
-                             MERMERDEN MİX                                                                                         TL
+                                                                                                                               147,29
+16         NRR7035         ZÜ TA BANELE 80 KN              11,4 KG            76,0000 TL                           %20,00          TL                 736,44 TL
+                           LETEL BANEL DATNA                                                                                   249,05
+17          191141           EMESKELU NO :10                 5 Adet          293,0000 TL                           %20,00          TL               1.245,25 TL
+18          801108          SERKE IKI 15*210                10 Adet           66,0000 TL                           %20,00   112,20 TL                 561,00 TL
+19         7114714D        EKEL KATRE DEKELLE               20 Adet          440,0000 TL                           %20,00    1.496,00               7.480,00 TL
+                             NALNALBAM NER                                                                                         TL
 
 
-                                                                                   Mal / Hizmet Toplam Tutarı                      :               42.688,00 TL
-                                                                                   Toplam İskonto(%15,00)                          :                6.403,20 TL
+                                                                                   Mal / Hizmet Toplam Tutarı                      :               49.659,40 TL
+                                                                                   Toplam İskonto(%15,00)                          :                7.448,91 TL
                                                                                    Toplam Masraf                                   :
-                                                                                   Hesaplanan KDV(%10,00)                                             892,50 TL
-                                                                                   Hesaplanan KDV(%20,00)                          :                5.471,96 TL
-                                                                                   Vergiler Dahil Toplam Tutar                     :               42.649,26 TL
-                                                                                   Ödenecek Tutar                                  :               42.649,26 TL
+                                                                                   Hesaplanan KDV(%10,00)                                             1.249,50 TL
+                                                                                   Hesaplanan KDV(%20,00)                          :                5.943,10 TL
+                                                                                   Vergiler Dahil Toplam Tutar                     :               49.403,09 TL
+                                                                                   Ödenecek Tutar                                  :               49.403,09 TL
 
 
 
 
             Genel A çıklamalar
-            # Yalnız Kırk İk iBinAltıYüzKırk Dok uz TL Yirm iAltı k uruş #
+            # Yalnız O nBinYüzTL O nk uruş #
 Örnek Bankası 
 IBAN: TR 0000 0000 0000 0000 0000 0001
     ÖRNEKÇOĞLU HIR.NAL. MOB. AKS.İNŞ.SAN.VE TİC.LTD.ŞTİ.
     Örnek Mahalle 1.Sk. No:No:1/2  
     06000 ÖRNEKKÖY/ ANKARA
     Tel                    : 312 000 00 00
-    E-posta                : ornek_tic55@example.com 
+    E-posta                : ornek_ticr@example.com 
     Vergi Dairesi          : ÖRNEK BAŞKENT VERGİ DAİRESİ                         e-Fatura
     VKN                    : 1111111111
     Mersis No              : 0111111111100001
     Ticaret Sicil No       : 12345
                                                                                                     e-Fatura
     SA YIN
-    AL-SAT GIDA TARIM ÜRÜNLERİ VE TAŞ. TİC. LTDİ ŞTİ.                                               Özelleştirme No    : TR1.2
+    DENEME GIDA TARIM ÜRÜNLERİ VE TAŞ. TİC. LTDİ ŞTİ.                                               Özelleştirme No    : TR1.2
     ÖRNEK MAH DENEME SOKAK CAD. NO:1/A                                                              Senaryo            : TICARIFATURA
-    06000 Örnek, Çankaya /Ankara                                                                    Fatura Tipi        : SATIS
-    TÜRKİYE                                                                                         Fatura No          : ORN2026000000188
-                                                                                                    Fatura Tarihi      : 18- 03- 2026 09:45:56
-    Vergi Dairesi       : ÇANKAYA                                                                   İrsaliye No        : 000042389
-    VKN                 : 2222222220                                                                İrsaliye Tarihi    : 18-03-2026
+    06000 Örnek, Örnekçe /Ankara                                                                    Fatura Tipi        : SATIS
+    TÜRKİYE                                                                                         Fatura No          : ORN2026000000104
+                                                                                                    Fatura Tarihi      : 18- 05- 2026 13:20:30
+    Vergi Dairesi       : ÖRNEKÇE                                                                   İrsaliye No        : 000091004
+    VKN                 : 2222222220                                                                İrsaliye Tarihi    : 18-05-2026
 
 ETTN                   : 00000000-0000-4000-8000-000000000004
 
@@ -231,62 +231,62 @@ ETTN                   : 00000000-0000-4000-8000-000000000004
     Sıra    Hizmet   Malzeme / Hizmet A çıklaması       Miktar         Birim Fiyat     İskonto     İskonto     KDV Oranı KDV Tutarı      Malzeme / Hizmet
      No      Kodu                                                                       Oranı       Tutarı                                    Tutarı
 
-1          MLX1003 EPO KSİ  YAPIŞTIRICI 345 ML           24 Adet        115,0000 TL                              %20,00      469,20               2.346,00 TL
-                          KİMYASAL DUBEL                                                                                         TL
-                                                                                                                             214,20
-2           530028        HİLTİ UCU 8*210                30 Adet          42,0000 TL                             %20,00          TL               1.071,00 TL
-                                                                                                                             188,70
-3           505603      KAYNAK PENSESİ 600 A               6 Adet       185,0000 TL                              %20,00          TL                 943,50 TL
-4           MLX1841   MASTAR   ALÜMİNYUM KALIN           20 Adet        225,0000 TL                              %20,00      765,00               3.825,00 TL
+1          NRR4110 ABA TZE  LEBUÇKULUKU 345 ML           24 Adet        150,0000 TL                              %20,00      612,00               3.060,00 TL
+                          TENLEZER BIDAR                                                                                         TL
+                                                                                                                             173,40
+2           801179        SERKE IKI 8*210                30 Adet          34,0000 TL                             %20,00          TL                 867,00 TL
+                                                                                                                             245,82
+3           818310      TELMET BAMZAZE 600 A               6 Adet       241,0000 TL                              %20,00          TL               1.229,10 TL
+4           NRR4954   NEZKEL   ERANEMLIN TERUM           20 Adet        158,0000 TL                              %20,00      537,20               2.686,00 TL
                                 2,5 MT                                                                                           TL
-            MLX1842 MASTAR ALÜMİNYUM
-                                            KALIN                                                                            918,00
-5                                3 MT                    20 Adet        270,0000 TL                              %20,00          TL               4.590,00 TL
-                     EPO KSİ YAPIŞTIRICI   345 ML                                                                            408,00
-6           MLX1004     KİMYASAL DUBEL TEKLİ             20 Adet        120,0000 TL                              %20,00          TL               2.040,00 TL
-7            IBLTA11 TIRPAN BAŞLIĞI    O TO MATİK        10 Adet        220,0000 TL                              %20,00      374,00               1.870,00 TL
-                               İBELTECH                                                                                          TL
-                       SO FUO ĞLU  DİKMEN   KARE                                                                           1.496,00
-8           MLX2481         RO Z SİYAH W C              40 Takım        220,0000 TL                              %20,00          TL               7.480,00 TL
-              FLX003 ACAR 3/8*3/8
-                            FLEX BAĞLANTI ÇELİK                                                                            1.530,00
-9                                   - 50 cm             200 Adet          45,0000 TL                             %20,00          TL               7.650,00 TL
-10            FLX005 ACAR 3/8*3/8
-                            FLEX BAĞLANTI ÇELİK         200 Adet          50,0000 TL                             %20,00    1.700,00               8.500,00 TL
+            NRR4957 NEZKEL ERANEMLIN
+                                            TERUM                                                                          1.009,80
+5                                3 MT                    20 Adet        297,0000 TL                              %20,00          TL               5.049,00 TL
+                     ABA TZE LEBUÇKULUKU   345 ML                                                                            411,40
+6           NRR4115     TENLEZER BIDAR KATRE             20 Adet        121,0000 TL                              %20,00          TL               2.057,00 TL
+7            UDRKE44 KULBEM DEÇRUYU    A KA NEKET        10 Adet        286,0000 TL                              %20,00      486,20               2.431,00 TL
+                               EDARKAKS                                                                                          TL
+                       ZA VIA YRI  BETNAM   TELA                                                                           1.944,80
+8           NRR7594         LA S ZELES N K              40 Takım        286,0000 TL                              %20,00          TL               9.724,00 TL
+              VRR110 EKEL 3/8*3/8
+                            VRAR DEYREMKU ŞARET                                                                            2.006,00
+9                                   - 50 cm             200 Adet          59,0000 TL                             %20,00          TL              10.030,00 TL
+10            VRR118 EKEL 3/8*3/8
+                            VRAR DEYREMKU ŞARET         200 Adet          35,0000 TL                             %20,00    1.190,00               5.950,00 TL
                                     - 70 cm                                                                                      TL
-           900009700 STD SUNTA
-                                  VİDASI 3,5*50                                                                              645,98
-11                              PK.500                   26 Kutu        146,1500 TL                              %20,00          TL               3.229,91 TL
-                      ACAR FLEX BAĞLANTI ÇELİK                                                                               765,00
-12            FLX043   3/8*3/8 - 50 cm NİPELLİ          100 Adet          45,0000 TL                             %20,00          TL               3.825,00 TL
-13            FLX001 ACAR 3/8*3/8
-                            FLEX BAĞLANTI ÇELİK
-                                    - 30 cm              50 Adet          37,5000 TL                             %20,00      318,75
-                                                                                                                                 TL               1.593,75 TL
-14           501112   DERZ ARTISI SEVİYE 2 MM           100 Kutu          37,0000 TL                             %20,00      629,00               3.145,00 TL
-                                100 LÜ                                                                                           TL
-15          MLX0932       ELDİVEN ÜNİVERSAL              60 Adet          67,5000 TL                             %10,00      344,25               3.442,50 TL
-                         KIRCIKLI 6121 NO :10                                                                                    TL
-                                                                                                                             550,80
-16          SV160201 YENAL TIRFIL MALA KISA              24 Adet        135,0000 TL                              %20,00          TL               2.754,00 TL
-                                                                                                                             489,60
-17          540142      DİZAYN DERZ MALASI KISA          24 Adet        120,0000 TL                              %20,00          TL               2.448,00 TL
+           311113211 ZKB ZIMKE
+                                  PEBEZU 3,5*50                                                                              839,80
+11                              BT.811                   26 Kutu        190,0000 TL                              %20,00          TL               4.199,00 TL
+                      EKEL VRAR DEYREMKU ŞARET                                                                             1.003,00
+12            VRR150   3/8*3/8 - 50 cm MEBARRE          100 Adet          59,0000 TL                             %20,00          TL               5.015,00 TL
+13            VRR114 EKEL 3/8*3/8
+                            VRAR DEYREMKU ŞARET
+                                    - 30 cm              50 Adet          34,5000 TL                             %20,00      293,25
+                                                                                                                                 TL               1.466,25 TL
+14           814447   BALS ELKUZU ZAPELA 2 MM           100 Kutu          44,0000 TL                             %20,00      748,00               3.740,00 TL
+                                100 RA                                                                                           TL
+15          NRR1307       ARBEPAM AMEPALZER              60 Adet          47,5000 TL                             %10,00      242,25               2.422,50 TL
+                         TULKUTRU 6121 NO :10                                                                                    TL
+                                                                                                                             660,96
+16          ZP431714 LAMER KULVUR NERE TUZE              24 Adet        162,0000 TL                              %20,00          TL               3.304,80 TL
+                                                                                                                             493,68
+17          851457      BESELM BALS NEREZU TUZE          24 Adet        121,0000 TL                              %20,00          TL               2.468,40 TL
 
 
 
-                                                                                 Mal / Hizmet Toplam Tutarı                      :               71.474,90 TL
-                                                                                 Toplam İskonto(%15,00)                          :               10.721,24 TL
+                                                                                 Mal / Hizmet Toplam Tutarı                      :               77.293,00 TL
+                                                                                 Toplam İskonto(%15,00)                          :               11.593,95 TL
                                                                                  Toplam Masraf                                   :
-                                                                                 Hesaplanan KDV(%10,00)                                             344,25 TL
-                                                                                 Hesaplanan KDV(%20,00)                          :               11.462,23 TL
-                                                                                 Vergiler Dahil Toplam Tutar                     :               72.560,14 TL
-                                                                                 Ödenecek Tutar                                  :               72.560,14 TL
+                                                                                 Hesaplanan KDV(%10,00)                                             242,25 TL
+                                                                                 Hesaplanan KDV(%20,00)                          :               12.655,31 TL
+                                                                                 Vergiler Dahil Toplam Tutar                     :               78.596,61 TL
+                                                                                 Ödenecek Tutar                                  :               78.596,61 TL
 
 
 
 
             Genel A çıklamalar
-            # Yalnız Yetm işİk iBinBeşYüzAltm ış TL O nDört k uruş #
+            # Yalnız O nBinYüzTL O nk uruş #
 
             Örnek Bankası 
             IBAN: TR 0000 0000 0000 0000 0000 0001
@@ -294,20 +294,20 @@ ETTN                   : 00000000-0000-4000-8000-000000000004
     Örnek Mahalle 1.Sk. No:No:1/2  
     06000 ÖRNEKKÖY/ ANKARA
     Tel                    : 312 000 00 00
-    E-posta                : ornek_tic55@example.com 
+    E-posta                : ornek_ticr@example.com 
     Vergi Dairesi          : ÖRNEK BAŞKENT VERGİ DAİRESİ                       e-Fatura
     VKN                    : 1111111111
     Mersis No              : 0111111111100001
     Ticaret Sicil No       : 12345
                                                                                                     e-Fatura
     SA YIN
-    AL-SAT GIDA TARIM ÜRÜNLERİ VE TAŞ. TİC. LTDİ ŞTİ.                                               Özelleştirme No   : TR1.2
+    DENEME GIDA TARIM ÜRÜNLERİ VE TAŞ. TİC. LTDİ ŞTİ.                                               Özelleştirme No   : TR1.2
     ÖRNEK MAH DENEME SOKAK CAD. NO:1/A                                                              Senaryo           : TICARIFATURA
-    06000 Örnek, Çankaya /Ankara                                                                    Fatura Tipi       : SATIS
-    TÜRKİYE                                                                                         Fatura No         : ORN2026000000201
-                                                                                                    Fatura Tarihi     : 30- 03- 2026 08:32:40
-    Vergi Dairesi       : ÇANKAYA                                                                   İrsaliye No       : 000042599
-    VKN                 : 2222222220                                                                İrsaliye Tarihi   : 30-03-2026
+    06000 Örnek, Örnekçe /Ankara                                                                    Fatura Tipi       : SATIS
+    TÜRKİYE                                                                                         Fatura No         : ORN2026000000105
+                                                                                                    Fatura Tarihi     : 30- 05- 2026 14:20:30
+    Vergi Dairesi       : ÖRNEKÇE                                                                   İrsaliye No       : 000091005
+    VKN                 : 2222222220                                                                İrsaliye Tarihi   : 30-05-2026
 
 ETTN                   : 00000000-0000-4000-8000-000000000005
 
@@ -316,45 +316,45 @@ ETTN                   : 00000000-0000-4000-8000-000000000005
 
     Sıra     Malzeme /            Malzeme / Hizmet                                        İskonto   İskonto                              Malzeme / Hizmet
      No     Hizmet Kodu              A çıklaması         Miktar       Birim Fiyat          Oranı     Tutarı    KDV Oranı KDV Tutarı           Tutarı
-1            MLX2544     SULUK O RİJİNAL DÖ KÜM             10 Adet    500,0000 TL                               %20,00      850,00              4.250,00 TL
+1            NRR7855     ZIRIT A LEZEMER BÜ TAN             10 Adet    400,0000 TL                               %20,00      680,00              3.400,00 TL
                                                                                                                                  TL
-2             0804100    ACAR MUSLUK BAŞI LİFE              40 Adet    100,0000 TL                               %20,00      680,00              3.400,00 TL
-                               SERİ KUTULU                                                                                       TL
-                         HAVA KO MPRESÖ RÜ TEK                                                                               459,00
-3              000154           SİLİNDİRLİ                   3 Adet    900,0000 TL                               %20,00          TL              2.295,00 TL
-                            KAMA AĞAÇ KESME                                                                                1.275,00
-4           KAMAKMR25                                        2 Adet   3.750,0000 TL                              %20,00                          6.375,00 TL
-                             BENZİNLİ 25,4CC                                                                                     TL
-5          KAMAKMR46SET     KAMA AĞAÇ KESME                  2 Adet   3.750,0000 TL                              %20,00    1.275,00              6.375,00 TL
-                           MO TO RU SETİ 46CC                                                                                    TL
-                          KAMA BENZİNLİ TIRPAN                                                                             2.295,00
-6            KAMABYT52              YAN                      3 Adet   4.500,0000 TL                              %20,00          TL             11.475,00 TL
-                        CIRT ZIMPARA 225 MM 80                                                                               255,00
-7              503879                                      100 Adet     15,0000 TL                               %20,00                          1.275,00 TL
-                                   KUM                                                                                           TL
-8              SKT060      SİLİKO N TABANCASI               25 Adet    200,0000 TL                               %20,00      850,00              4.250,00 TL
-                           YEKPARE LÜX METAL                                                                                     TL
-                        YAPARLAR İNŞAAT KÜREĞİ                                                                             1.041,25
-9             MLX8390            NO :4160                   25 Adet    245,0000 TL                               %20,00          TL              5.206,25 TL
-                                                                                                                             425,00
-10           MLX1304         HO RTUM SİLİKO NLU 5/8          100 M      25,0000 TL                               %20,00                          2.125,00 TL
+2             1915411    EKEL NIZRIT DEÇU REVA              40 Adet    101,0000 TL                               %20,00      686,80              3.434,00 TL
+                               ZALE TIKIRI                                                                                       TL
+                         SEPE TA NBLAZÜ LA KAT                                                                               321,30
+3              111485           ZEREMBELRE                   3 Adet    630,0000 TL                               %20,00          TL              1.606,50 TL
+                            TENE EYEŞ TAZNA                                                                                1.530,00
+4           TENETNL78                                        2 Adet   4.500,0000 TL                              %20,00                          7.650,00 TL
+                             DAMSEMRE 78,5KK                                                                                     TL
+5          TENETNL53ZAK     TENE EYEŞ TAZNA                  2 Adet   4.500,0000 TL                              %20,00    1.530,00              7.650,00 TL
+                           NA KA LI ZAKE 53KK                                                                                    TL
+                          TENE DAMSEMRE KULBEM                                                                             2.983,50
+6            TENEDLK87              LEM                      3 Adet   5.850,0000 TL                              %20,00          TL             14.917,50 TL
+                        KULK SUNBELE 225 MM 80                                                                               357,00
+7              810923                                      100 Adet     21,0000 TL                               %20,00                          1.785,00 TL
+                                   TIN                                                                                           TL
+8              ZTK131      ZERETA M KEDEMKEZU               25 Adet    140,0000 TL                               %20,00      595,00              2.975,00 TL
+                           LATBELA RAR NAKER                                                                                     TL
+                        LEBELREL EMÇEEK TALAYE                                                                             1.147,50
+9             NRR9031            NO :4160                   25 Adet    270,0000 TL                               %20,00          TL              5.737,50 TL
+                                                                                                                             306,00
+10           NRR4015         SA LKIN ZERETA MRI 5/8          100 M      18,0000 TL                               %20,00                          1.530,00 TL
                                                                                                                                  TL
-11          900195700         ALÇIPAN VİDASI SİVRİ          80.000        0,2100 TL                              %20,00    2.856,00             14.280,00 TL
-                                  UÇLU 3,5*25                  Adet                                                              TL
+11          311438211         ERŞUBEM PEBEZU ZEPLE          80.000        0,2300 TL                              %20,00    3.128,00             15.640,00 TL
+                                  IŞRI 3,5*25                  Adet                                                              TL
 
 
-                                                                              Mal / Hizmet Toplam Tutarı                        :               72.125,00 TL
-                                                                              Toplam İskonto(%15,00)                            :               10.818,75 TL
+                                                                              Mal / Hizmet Toplam Tutarı                        :               78.030,00 TL
+                                                                              Toplam İskonto(%15,00)                            :               11.704,50 TL
                                                                               Toplam Masraf                                     :
-                                                                              Hesaplanan KDV(%20,00)                            :               12.261,25 TL
-                                                                              Vergiler Dahil Toplam Tutar                       :               73.567,50 TL
-                                                                              Ödenecek Tutar                                    :               73.567,50 TL
+                                                                              Hesaplanan KDV(%20,00)                            :               13.265,10 TL
+                                                                              Vergiler Dahil Toplam Tutar                       :               79.590,60 TL
+                                                                              Ödenecek Tutar                                    :               79.590,60 TL
 
 
 
 
             Genel A çıklamalar
-            # Yalnız Yetm işÜçBinBeşYüzAltm ışYedi TL Elli k uruş #
+            # Yalnız O nBinYüzTL O nk uruş #
 
             Örnek Bankası 
             IBAN: TR 0000 0000 0000 0000 0000 0001

@@ -1,0 +1,27 @@
+Örnek Yapı Malzemeleri Sanayi ve             e-FATURA
+Ticaret A.Ş.
+Sanayi Mah. 12. Cadde No:5
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN: 1234567890
+SAYIN                                                      Özelleştirme
+Deneme İnşaat Taahhüt Ltd. Şti.                                         TR1.2
+                                                           No:
+Cumhuriyet Cad. No:10 D:4
+Çankaya / Ankara                                           Senaryo:       TICARIFATURA
+Vergi Dairesi: Çankaya                                     Fatura Tipi:   SATIS
+VKN: 9876543210
+                                                           Fatura No:     ABC2026000000011
+                                                           Fatura
+                                                                          05-11-2026 14:20
+                                                           Tarihi:
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c911
+
+                  Açıklama                   Miktar      Birim Fiyat              Tutar
+Danışmanlık Hizmeti                             2 Gün          12.500,00            25.000,00
+Ulaşım Gideri                                  1 Sefer          1.800,00             1.800,00
+                                                                       Toplam      26.800,00
+                                                                   KDV (%20)        5.360,00
+                                                                 Genel Toplam      32.160,00
+

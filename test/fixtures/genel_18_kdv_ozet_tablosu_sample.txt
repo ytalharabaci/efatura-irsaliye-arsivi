@@ -1,0 +1,30 @@
+Örnek Yapı Malzemeleri Sanayi ve Ticaret e-Fatura
+A.Ş.
+Sanayi Mah. 12. Cadde No:5
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN/TCKN: 1234567890
+ALICI                                                              Belge No     ABC2026000000018
+Deneme İnşaat Taahhüt Ltd. Şti.
+Cumhuriyet Cad. No:10 D:4                                          Belge
+                                                                                05.11.2026
+Çankaya / Ankara                                                   Tarihi
+Vergi Dairesi: Çankaya
+VKN/TCKN: 9876543210
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c918
+
+   Kod          Malzeme/Hizmet Açıklaması      Birim      Miktar      B.Fiyat       Tutar       KDV
+  150.01 Ekmeklik Un 50 KG Çuval              Çuval        25,00        890,00     22.250,00      1%
+  150.02 Zeytinyağı 5 LT Teneke               Teneke       12,00      1.450,00     17.400,00     10%
+  150.03 Temizlik Seti Büyük Boy              Koli          3,00        675,25      2.025,75     20%
+
+              KDV Oranı                      Matrah                           KDV Tutarı
+                                     %1               22.250,00                                222,50
+                                   %10                17.400,00                              1.740,00
+                                   %20                 2.025,75                                405,15
+                                                                            Toplam       41.675,75
+                                                                       Toplam KDV         2.367,65
+                                                                      Genel Toplam       44.043,40
+                                                                     Ödenecek Tutar      44.043,40
+

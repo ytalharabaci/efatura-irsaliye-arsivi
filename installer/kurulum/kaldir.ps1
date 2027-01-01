@@ -44,7 +44,7 @@ if ($servis) {
     Write-Host ""
     Write-Host "Servis kaldiriliyor (bir UAC onayi istenebilir)..."
     Push-Location $root
-    npm run service:uninstall
+    npm run servis:kaldir
     Pop-Location
     Start-Sleep -Seconds 2
     $kalanServis = Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*efaturaarsiv*' -or $_.DisplayName -like '*EFaturaArsiv*' }
@@ -69,7 +69,7 @@ if ($servis) {
 if ($ingest) {
     Write-Host ""
     Push-Location $root
-    npm run task:uninstall-ingest
+    npm run gorev:aktarim-kaldir
     Pop-Location
     if ($LASTEXITCODE -eq 0) {
         Write-Host "[OK] EFaturaArsivIngest gorevi kaldirildi." -ForegroundColor Green
@@ -82,7 +82,7 @@ if ($ingest) {
 if ($yedek) {
     Write-Host ""
     Push-Location $root
-    npm run task:uninstall-backup
+    npm run gorev:yedek-kaldir
     Pop-Location
     if ($LASTEXITCODE -eq 0) {
         Write-Host "[OK] EFaturaArsivYedek gorevi kaldirildi." -ForegroundColor Green

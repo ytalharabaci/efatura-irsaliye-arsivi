@@ -1,0 +1,34 @@
+Örnek Yapı Malzemeleri Sanayi ve                  e-FATURA
+Ticaret A.Ş.
+Sanayi Mah. 12. Cadde No:5
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN: 1234567890
+SAYIN                                                                Özelleştirme
+Deneme İnşaat Taahhüt Ltd. Şti.                                                   TR1.2
+                                                                     No:
+Cumhuriyet Cad. No:10 D:4
+Çankaya / Ankara                                                     Senaryo:       TICARIFATURA
+Vergi Dairesi: Çankaya                                               Fatura Tipi:   SATIS
+VKN: 9876543210
+                                                                     Fatura No:     ABC2026000000006
+                                                                     Fatura
+                                                                                    05-11-2026 14:20
+                                                                     Tarihi:
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c906
+
+  Sıra                                                            KDV            KDV        Mal Hizmet
+                    Mal Hizmet               Miktar Birim Fiyat
+  No                                                              Oranı         Tutarı        Tutarı
+             Temizlik Hizmet Bedeli                   48.500,00                9.700,00
+         1                                     1 Ay               %20,00                    48.500,00 TL
+             Kasım 2026                                      TL                      TL
+                                                            Mal Hizmet Toplam Tutarı        48.500,00 TL
+                                                                      Toplam İskonto             0,00 TL
+                                                              Hesaplanan KDV(%20)            9.700,00 TL
+                                                       Hesaplanan KDV Tevkifat(%90)          8.730,00 TL
+                                                           Tevkifata Tabi İşlem Tutarı      48.500,00 TL
+                                                          Vergiler Dahil Toplam Tutar       58.200,00 TL
+                                                                     Ödenecek Tutar         49.470,00 TL
+

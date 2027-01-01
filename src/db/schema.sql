@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS taraflar (
   vergi_dairesi TEXT,
   adres         TEXT,
   eposta        TEXT,
-  telefon       TEXT
+  telefon       TEXT,
+  elle_duzeltildi INTEGER NOT NULL DEFAULT 0 -- 1: yeni fatura yalnız boş alanları doldurur
 );
 
 CREATE TABLE IF NOT EXISTS documents (
@@ -38,6 +39,7 @@ CREATE TABLE IF NOT EXISTS documents (
   kaynak_dosya                TEXT    NOT NULL,
   parse_durumu                TEXT    NOT NULL CHECK(parse_durumu IN ('BASARILI','SUPHELI','HATALI')),
   parse_notu                  TEXT,
+  elle_duzeltildi             INTEGER NOT NULL DEFAULT 0, -- 1: yeniden yükleme onaysız ezemez
   olusturma_tarihi            TEXT    DEFAULT CURRENT_TIMESTAMP
 );
 

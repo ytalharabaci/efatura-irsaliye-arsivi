@@ -1,0 +1,28 @@
+Örnek Yapı Malzemeleri Sanayi ve Ticaret e-İRSALİYE
+A.Ş.
+Sanayi Mah. 12. Cadde No:5
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN: 1234567890
+SAYIN                                                 Senaryo:      TEMELIRSALIYE
+Deneme İnşaat Taahhüt Ltd. Şti.
+Cumhuriyet Cad. No:10 D:4                             İrsaliye
+                                                                    SEVK
+Çankaya / Ankara                                      Tipi:
+Vergi Dairesi: Çankaya                                İrsaliye
+VKN: 9876543210                                                     ABC2026000000007
+                                                      No:
+                                                      İrsaliye
+                                                                    05-11-2026
+                                                      Tarihi:
+                                                      Sevk
+                                                                    16:45:00
+                                                      Zamanı:
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c907
+
+    Sıra No                            Mal Hizmet       Miktar             Açıklama
+                1 Ekmeklik Un 50 KG Çuval                   25 Çuval
+                2 Zeytinyağı 5 LT Teneke                  12 Teneke
+                3 Temizlik Seti Büyük Boy                        3 Koli
+

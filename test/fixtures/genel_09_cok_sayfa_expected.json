@@ -1,0 +1,569 @@
+{
+  "header": {
+    "belge_tipi": "FATURA",
+    "belge_no": "ABC2026000000009",
+    "ettn": "00000000-5a77-4c0d-9e21-7b64d0a1c909",
+    "duzenleme_tarihi": "2026-11-05",
+    "satici_vkn_tckn": "1234567890",
+    "alici_vkn_tckn": "9876543210",
+    "satici_unvan": "Örnek Yapı Malzemeleri Sanayi ve Ticaret A.Ş.",
+    "alici_unvan": "Deneme İnşaat Taahhüt Ltd. Şti.",
+    "kdv_matrahi": 76427.78,
+    "hesaplanan_kdv_toplam": 13217.87,
+    "toplam_iskonto": 0,
+    "vergiler_dahil_toplam_tutar": 89645.65,
+    "odenecek_tutar": 89645.65
+  },
+  "items": [
+    {
+      "miktar": 1,
+      "birim": "Adet",
+      "birim_fiyat": 13.37,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 13.37,
+      "kdv_orani": 10,
+      "kdv_tutari": 1.34,
+      "aciklama": "Hırdavat Ürünü Kod A Serisi"
+    },
+    {
+      "miktar": 8,
+      "birim": "Adet",
+      "birim_fiyat": 26.84,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 214.72,
+      "kdv_orani": 20,
+      "kdv_tutari": 42.94,
+      "aciklama": "Hırdavat Ürünü Kod B Serisi"
+    },
+    {
+      "miktar": 15,
+      "birim": "Adet",
+      "birim_fiyat": 40.31,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 604.65,
+      "kdv_orani": 20,
+      "kdv_tutari": 120.93,
+      "aciklama": "Hırdavat Ürünü Kod C Serisi"
+    },
+    {
+      "miktar": 22,
+      "birim": "Adet",
+      "birim_fiyat": 53.78,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1183.16,
+      "kdv_orani": 10,
+      "kdv_tutari": 118.32,
+      "aciklama": "Hırdavat Ürünü Kod D Serisi"
+    },
+    {
+      "miktar": 29,
+      "birim": "Adet",
+      "birim_fiyat": 67.25,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1950.25,
+      "kdv_orani": 20,
+      "kdv_tutari": 390.05,
+      "aciklama": "Hırdavat Ürünü Kod E Serisi"
+    },
+    {
+      "miktar": 36,
+      "birim": "Adet",
+      "birim_fiyat": 80.72,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 2905.92,
+      "kdv_orani": 20,
+      "kdv_tutari": 581.18,
+      "aciklama": "Hırdavat Ürünü Kod F Serisi"
+    },
+    {
+      "miktar": 3,
+      "birim": "Adet",
+      "birim_fiyat": 94.19,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 282.57,
+      "kdv_orani": 10,
+      "kdv_tutari": 28.26,
+      "aciklama": "Hırdavat Ürünü Kod G Serisi"
+    },
+    {
+      "miktar": 10,
+      "birim": "Adet",
+      "birim_fiyat": 107.66,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1076.6,
+      "kdv_orani": 20,
+      "kdv_tutari": 215.32,
+      "aciklama": "Hırdavat Ürünü Kod H Serisi"
+    },
+    {
+      "miktar": 17,
+      "birim": "Adet",
+      "birim_fiyat": 121.13,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 2059.21,
+      "kdv_orani": 20,
+      "kdv_tutari": 411.84,
+      "aciklama": "Hırdavat Ürünü Kod I Serisi"
+    },
+    {
+      "miktar": 24,
+      "birim": "Adet",
+      "birim_fiyat": 14.27,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 342.48,
+      "kdv_orani": 10,
+      "kdv_tutari": 34.25,
+      "aciklama": "Hırdavat Ürünü Kod J Serisi"
+    },
+    {
+      "miktar": 31,
+      "birim": "Adet",
+      "birim_fiyat": 27.74,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 859.94,
+      "kdv_orani": 20,
+      "kdv_tutari": 171.99,
+      "aciklama": "Hırdavat Ürünü Kod K Serisi"
+    },
+    {
+      "miktar": 38,
+      "birim": "Adet",
+      "birim_fiyat": 41.21,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1565.98,
+      "kdv_orani": 20,
+      "kdv_tutari": 313.2,
+      "aciklama": "Hırdavat Ürünü Kod L Serisi"
+    },
+    {
+      "miktar": 5,
+      "birim": "Adet",
+      "birim_fiyat": 54.68,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 273.4,
+      "kdv_orani": 10,
+      "kdv_tutari": 27.34,
+      "aciklama": "Hırdavat Ürünü Kod M Serisi"
+    },
+    {
+      "miktar": 12,
+      "birim": "Adet",
+      "birim_fiyat": 68.15,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 817.8,
+      "kdv_orani": 20,
+      "kdv_tutari": 163.56,
+      "aciklama": "Hırdavat Ürünü Kod N Serisi"
+    },
+    {
+      "miktar": 19,
+      "birim": "Adet",
+      "birim_fiyat": 81.62,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1550.78,
+      "kdv_orani": 20,
+      "kdv_tutari": 310.16,
+      "aciklama": "Hırdavat Ürünü Kod O Serisi"
+    },
+    {
+      "miktar": 26,
+      "birim": "Adet",
+      "birim_fiyat": 95.09,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 2472.34,
+      "kdv_orani": 10,
+      "kdv_tutari": 247.23,
+      "aciklama": "Hırdavat Ürünü Kod P Serisi"
+    },
+    {
+      "miktar": 33,
+      "birim": "Adet",
+      "birim_fiyat": 108.56,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 3582.48,
+      "kdv_orani": 20,
+      "kdv_tutari": 716.5,
+      "aciklama": "Hırdavat Ürünü Kod Q Serisi"
+    },
+    {
+      "miktar": 40,
+      "birim": "Adet",
+      "birim_fiyat": 122.03,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 4881.2,
+      "kdv_orani": 20,
+      "kdv_tutari": 976.24,
+      "aciklama": "Hırdavat Ürünü Kod R Serisi"
+    },
+    {
+      "miktar": 7,
+      "birim": "Adet",
+      "birim_fiyat": 15.17,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 106.19,
+      "kdv_orani": 10,
+      "kdv_tutari": 10.62,
+      "aciklama": "Hırdavat Ürünü Kod S Serisi"
+    },
+    {
+      "miktar": 14,
+      "birim": "Adet",
+      "birim_fiyat": 28.64,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 400.96,
+      "kdv_orani": 20,
+      "kdv_tutari": 80.19,
+      "aciklama": "Hırdavat Ürünü Kod T Serisi"
+    },
+    {
+      "miktar": 21,
+      "birim": "Adet",
+      "birim_fiyat": 42.11,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 884.31,
+      "kdv_orani": 20,
+      "kdv_tutari": 176.86,
+      "aciklama": "Hırdavat Ürünü Kod U Serisi"
+    },
+    {
+      "miktar": 28,
+      "birim": "Adet",
+      "birim_fiyat": 55.58,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1556.24,
+      "kdv_orani": 10,
+      "kdv_tutari": 155.62,
+      "aciklama": "Hırdavat Ürünü Kod V Serisi"
+    },
+    {
+      "miktar": 35,
+      "birim": "Adet",
+      "birim_fiyat": 69.05,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 2416.75,
+      "kdv_orani": 20,
+      "kdv_tutari": 483.35,
+      "aciklama": "Hırdavat Ürünü Kod W Serisi"
+    },
+    {
+      "miktar": 2,
+      "birim": "Adet",
+      "birim_fiyat": 82.52,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 165.04,
+      "kdv_orani": 20,
+      "kdv_tutari": 33.01,
+      "aciklama": "Hırdavat Ürünü Kod X Serisi"
+    },
+    {
+      "miktar": 9,
+      "birim": "Adet",
+      "birim_fiyat": 95.99,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 863.91,
+      "kdv_orani": 10,
+      "kdv_tutari": 86.39,
+      "aciklama": "Hırdavat Ürünü Kod Y Serisi"
+    },
+    {
+      "miktar": 16,
+      "birim": "Adet",
+      "birim_fiyat": 109.46,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1751.36,
+      "kdv_orani": 20,
+      "kdv_tutari": 350.27,
+      "aciklama": "Hırdavat Ürünü Kod Z Serisi"
+    },
+    {
+      "miktar": 23,
+      "birim": "Adet",
+      "birim_fiyat": 122.93,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 2827.39,
+      "kdv_orani": 20,
+      "kdv_tutari": 565.48,
+      "aciklama": "Hırdavat Ürünü Kod A Serisi"
+    },
+    {
+      "miktar": 30,
+      "birim": "Adet",
+      "birim_fiyat": 16.07,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 482.1,
+      "kdv_orani": 10,
+      "kdv_tutari": 48.21,
+      "aciklama": "Hırdavat Ürünü Kod B Serisi"
+    },
+    {
+      "miktar": 37,
+      "birim": "Adet",
+      "birim_fiyat": 29.54,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1092.98,
+      "kdv_orani": 20,
+      "kdv_tutari": 218.6,
+      "aciklama": "Hırdavat Ürünü Kod C Serisi"
+    },
+    {
+      "miktar": 4,
+      "birim": "Adet",
+      "birim_fiyat": 43.01,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 172.04,
+      "kdv_orani": 20,
+      "kdv_tutari": 34.41,
+      "aciklama": "Hırdavat Ürünü Kod D Serisi"
+    },
+    {
+      "miktar": 11,
+      "birim": "Adet",
+      "birim_fiyat": 56.48,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 621.28,
+      "kdv_orani": 10,
+      "kdv_tutari": 62.13,
+      "aciklama": "Hırdavat Ürünü Kod E Serisi"
+    },
+    {
+      "miktar": 18,
+      "birim": "Adet",
+      "birim_fiyat": 69.95,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1259.1,
+      "kdv_orani": 20,
+      "kdv_tutari": 251.82,
+      "aciklama": "Hırdavat Ürünü Kod F Serisi"
+    },
+    {
+      "miktar": 25,
+      "birim": "Adet",
+      "birim_fiyat": 83.42,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 2085.5,
+      "kdv_orani": 20,
+      "kdv_tutari": 417.1,
+      "aciklama": "Hırdavat Ürünü Kod G Serisi"
+    },
+    {
+      "miktar": 32,
+      "birim": "Adet",
+      "birim_fiyat": 96.89,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 3100.48,
+      "kdv_orani": 10,
+      "kdv_tutari": 310.05,
+      "aciklama": "Hırdavat Ürünü Kod H Serisi"
+    },
+    {
+      "miktar": 39,
+      "birim": "Adet",
+      "birim_fiyat": 110.36,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 4304.04,
+      "kdv_orani": 20,
+      "kdv_tutari": 860.81,
+      "aciklama": "Hırdavat Ürünü Kod I Serisi"
+    },
+    {
+      "miktar": 6,
+      "birim": "Adet",
+      "birim_fiyat": 123.83,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 742.98,
+      "kdv_orani": 20,
+      "kdv_tutari": 148.6,
+      "aciklama": "Hırdavat Ürünü Kod J Serisi"
+    },
+    {
+      "miktar": 13,
+      "birim": "Adet",
+      "birim_fiyat": 16.97,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 220.61,
+      "kdv_orani": 10,
+      "kdv_tutari": 22.06,
+      "aciklama": "Hırdavat Ürünü Kod K Serisi"
+    },
+    {
+      "miktar": 20,
+      "birim": "Adet",
+      "birim_fiyat": 30.44,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 608.8,
+      "kdv_orani": 20,
+      "kdv_tutari": 121.76,
+      "aciklama": "Hırdavat Ürünü Kod L Serisi"
+    },
+    {
+      "miktar": 27,
+      "birim": "Adet",
+      "birim_fiyat": 43.91,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1185.57,
+      "kdv_orani": 20,
+      "kdv_tutari": 237.11,
+      "aciklama": "Hırdavat Ürünü Kod M Serisi"
+    },
+    {
+      "miktar": 34,
+      "birim": "Adet",
+      "birim_fiyat": 57.38,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1950.92,
+      "kdv_orani": 10,
+      "kdv_tutari": 195.09,
+      "aciklama": "Hırdavat Ürünü Kod N Serisi"
+    },
+    {
+      "miktar": 1,
+      "birim": "Adet",
+      "birim_fiyat": 70.85,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 70.85,
+      "kdv_orani": 20,
+      "kdv_tutari": 14.17,
+      "aciklama": "Hırdavat Ürünü Kod O Serisi"
+    },
+    {
+      "miktar": 8,
+      "birim": "Adet",
+      "birim_fiyat": 84.32,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 674.56,
+      "kdv_orani": 20,
+      "kdv_tutari": 134.91,
+      "aciklama": "Hırdavat Ürünü Kod P Serisi"
+    },
+    {
+      "miktar": 15,
+      "birim": "Adet",
+      "birim_fiyat": 97.79,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1466.85,
+      "kdv_orani": 10,
+      "kdv_tutari": 146.69,
+      "aciklama": "Hırdavat Ürünü Kod Q Serisi"
+    },
+    {
+      "miktar": 22,
+      "birim": "Adet",
+      "birim_fiyat": 111.26,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 2447.72,
+      "kdv_orani": 20,
+      "kdv_tutari": 489.54,
+      "aciklama": "Hırdavat Ürünü Kod R Serisi"
+    },
+    {
+      "miktar": 29,
+      "birim": "Adet",
+      "birim_fiyat": 124.73,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 3617.17,
+      "kdv_orani": 20,
+      "kdv_tutari": 723.43,
+      "aciklama": "Hırdavat Ürünü Kod S Serisi"
+    },
+    {
+      "miktar": 36,
+      "birim": "Adet",
+      "birim_fiyat": 17.87,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 643.32,
+      "kdv_orani": 10,
+      "kdv_tutari": 64.33,
+      "aciklama": "Hırdavat Ürünü Kod T Serisi"
+    },
+    {
+      "miktar": 3,
+      "birim": "Adet",
+      "birim_fiyat": 31.34,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 94.02,
+      "kdv_orani": 20,
+      "kdv_tutari": 18.8,
+      "aciklama": "Hırdavat Ürünü Kod U Serisi"
+    },
+    {
+      "miktar": 10,
+      "birim": "Adet",
+      "birim_fiyat": 44.81,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 448.1,
+      "kdv_orani": 20,
+      "kdv_tutari": 89.62,
+      "aciklama": "Hırdavat Ürünü Kod V Serisi"
+    },
+    {
+      "miktar": 17,
+      "birim": "Adet",
+      "birim_fiyat": 58.28,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 990.76,
+      "kdv_orani": 10,
+      "kdv_tutari": 99.08,
+      "aciklama": "Hırdavat Ürünü Kod W Serisi"
+    },
+    {
+      "miktar": 24,
+      "birim": "Adet",
+      "birim_fiyat": 71.75,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1722,
+      "kdv_orani": 20,
+      "kdv_tutari": 344.4,
+      "aciklama": "Hırdavat Ürünü Kod X Serisi"
+    },
+    {
+      "miktar": 31,
+      "birim": "Adet",
+      "birim_fiyat": 85.22,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 2641.82,
+      "kdv_orani": 20,
+      "kdv_tutari": 528.36,
+      "aciklama": "Hırdavat Ürünü Kod Y Serisi"
+    },
+    {
+      "miktar": 38,
+      "birim": "Adet",
+      "birim_fiyat": 98.69,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 3750.22,
+      "kdv_orani": 10,
+      "kdv_tutari": 375.02,
+      "aciklama": "Hırdavat Ürünü Kod Z Serisi"
+    },
+    {
+      "miktar": 5,
+      "birim": "Adet",
+      "birim_fiyat": 112.16,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 560.8,
+      "kdv_orani": 20,
+      "kdv_tutari": 112.16,
+      "aciklama": "Hırdavat Ürünü Kod A Serisi"
+    },
+    {
+      "miktar": 12,
+      "birim": "Adet",
+      "birim_fiyat": 125.63,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 1507.56,
+      "kdv_orani": 20,
+      "kdv_tutari": 301.51,
+      "aciklama": "Hırdavat Ürünü Kod B Serisi"
+    },
+    {
+      "miktar": 19,
+      "birim": "Adet",
+      "birim_fiyat": 18.77,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 356.63,
+      "kdv_orani": 10,
+      "kdv_tutari": 35.66,
+      "aciklama": "Hırdavat Ürünü Kod C Serisi"
+    }
+  ]
+}

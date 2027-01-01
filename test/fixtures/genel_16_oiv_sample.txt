@@ -1,0 +1,38 @@
+Örnek Yapı Malzemeleri Sanayi ve                     e-FATURA
+Ticaret A.Ş.
+Sanayi Mah. 12. Cadde No:5
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN: 1234567890
+SAYIN                                                                      Özelleştirme
+Deneme İnşaat Taahhüt Ltd. Şti.                                                         TR1.2
+                                                                           No:
+Cumhuriyet Cad. No:10 D:4
+Çankaya / Ankara                                                           Senaryo:       TICARIFATURA
+Vergi Dairesi: Çankaya                                                     Fatura Tipi:   SATIS
+VKN: 9876543210
+                                                                           Fatura No:     ABC2026000000016
+                                                                           Fatura
+                                                                                          05-11-2026 14:20
+                                                                           Tarihi:
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c916
+
+ Sıra                                        Birim      KDV        KDV                            Mal Hizmet
+            Mal Hizmet         Miktar                                          Diğer Vergiler
+ No                                          Fiyat      Oranı     Tutarı                            Tutarı
+        Kurumsal                                                         ÖİV
+                                             2.400,00             480,00
+      1 İnternet 1000             1 Ay                  %20,00           (%10,00)=240,00          2.400,00 TL
+                                                   TL                 TL
+        Mbps                                                             TL
+                                                                   60,00 ÖİV
+      2 Statik IP              4 Adet        75,00 TL   %20,00                                      300,00 TL
+                                                                      TL (%10,00)=30,00 TL
+                                                                  Mal Hizmet Toplam Tutarı        2.700,00 TL
+                                                                             Toplam İskonto           0,00 TL
+                                                                    Hesaplanan KDV(%20)             540,00 TL
+                                                                     Hesaplanan ÖİV(%10)            270,00 TL
+                                                                 Vergiler Dahil Toplam Tutar      3.510,00 TL
+                                                                            Ödenecek Tutar        3.510,00 TL
+
