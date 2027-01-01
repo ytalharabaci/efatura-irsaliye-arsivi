@@ -1,0 +1,27 @@
+Örnek Yapı Malzemeleri Sanayi ve                e-Arşiv
+Ticaret A.Ş.
+Sanayi Mah. 12. Cadde No:5                      Fatura
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+Vergi No: 1234567890
+Sayın                                                          Fatura
+Deneme İnşaat Taahhüt Ltd. Şti.                                              ABC2026000000004
+                                                               Numarası
+Cumhuriyet Cad. No:10 D:4
+Çankaya / Ankara                                               Düzenlenme
+                                                                          05/11/2026
+Vergi Dairesi: Çankaya                                         Tarihi
+Vergi No: 9876543210                                           Saat          14:20
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c904
+
+ #              Ürün / Hizmet                Miktar   Birim   Birim Fiyat    KDV     Toplam
+ 1 Ekmeklik Un 50 KG Çuval                       25 Çuval         ₺890,00     %1     ₺22.250,00
+ 2 Zeytinyağı 5 LT Teneke                        12 Teneke       ₺1.450,00   %10     ₺17.400,00
+ 3 Temizlik Seti Büyük Boy                        3 Koli          ₺675,25    %20      ₺2.025,75
+                                                                        Ara Toplam   ₺41.675,75
+                                                                          KDV %1       ₺222,50
+                                                                         KDV %10      ₺1.740,00
+                                                                         KDV %20       ₺405,15
+                                                                      Genel Toplam   ₺44.043,40
+

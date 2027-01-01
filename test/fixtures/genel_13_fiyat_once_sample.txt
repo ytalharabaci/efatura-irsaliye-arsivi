@@ -1,0 +1,36 @@
+Örnek Yapı Malzemeleri Sanayi ve                 e-FATURA
+Ticaret A.Ş.
+Sanayi Mah. 12. Cadde No:5
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN: 1234567890
+SAYIN                                                                 Özelleştirme
+Deneme İnşaat Taahhüt Ltd. Şti.                                                    TR1.2
+                                                                      No:
+Cumhuriyet Cad. No:10 D:4
+Çankaya / Ankara                                                      Senaryo:       TICARIFATURA
+Vergi Dairesi: Çankaya                                                Fatura Tipi:   SATIS
+VKN: 9876543210
+                                                                      Fatura No:     ABC2026000000013
+                                                                      Fatura
+                                                                                     05-11-2026 14:20
+                                                                      Tarihi:
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c913
+
+                                      Birim                                                   KDV Dahil
+No              Cinsi                           Miktarı    İndirim      Net Tutar    KDV
+                                      Fiyatı                                                    Tutar
+       Çimento CEM I 42,5                         120,00   2.226,00      20.034,00
+   1                               185,50 TL                                       %20       24.040,80 TL
+       R Torba                                      Adet         TL             TL
+       Nervürlü İnşaat                          1.250,50   1.547,49      29.402,39
+   2                                 24,75 TL                                      %20       35.282,87 TL
+       Demiri 12 mm                                   Kg         TL             TL
+   3 Alçı Sıva 35 KG               142,00 TL 40,00 Adet     0,00 TL 5.680,00 TL %20            6.816,00 TL
+                                                                         Brüt Toplam         58.889,88 TL
+                                                                     Toplam İndirim           3.773,49 TL
+                                                                 Vergiler Hariç Tutar        55.116,39 TL
+                                                                        Toplam KDV           11.023,28 TL
+                                                                       Genel Toplam          66.139,67 TL
+

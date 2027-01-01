@@ -3,28 +3,26 @@
 const express = require('express');
 const router = express.Router();
 const { getDb } = require('../../db/db');
-const { clampInt, likeContains } = require('../queryUtil');
-const { zorunluMetin, metinVeyaNull, dogrula } = require('../validators');
+const { clampInt, likeContains, siralamaSql } = require('../sorguYardimci');
+const { xlsxGonder } = require('../xlsx');
+const { TARAF_SEMASI, dogrula } = require('../girdiDenetimi');
 
-const TARAF_SEMASI = {
-  unvan: zorunluMetin(500),
-  vkn_tckn: metinVeyaNull(20),
-  vergi_dairesi: metinVeyaNull(200),
-  adres: metinVeyaNull(1000),
-  eposta: metinVeyaNull(200),
-  telefon: metinVeyaNull(50),
+const BELGE_SAYISI = '(SELECT COUNT(*) FROM documents d WHERE d.satici_id = t.id) + (SELECT COUNT(*) FROM documents d WHERE d.alici_id = t.id)';
+const SIRALAMA = {
+  unvan: 'tr_sirala(t.unvan)',
+  vkn: 't.vkn_tckn',
+  vergi_dairesi: 'tr_sirala(t.vergi_dairesi)',
+  belge: BELGE_SAYISI,
 };
 
-// GET /api/taraflar?q=&limit=&offset= — unvan veya VKN/TCKN'ye göre ara
-router.get('/', (req, res) => {
+/** Arama ve sıralama; liste ve Excel aynı sorguyu kullanır. */
+function taraflariGetir({ limit = -1, offset = 0, ...sorgu }) {
   const db = getDb();
-  const { q } = req.query;
-  const limit = clampInt(req.query.limit, { def: 50, min: 1, max: 500 });
-  const offset = clampInt(req.query.offset, { def: 0, min: 0, max: 1e9 });
+  const q = String(sorgu.q || '');
 
   let where = '';
   const positional = [];
-  if (q && q.trim()) {
+  if (q.trim()) {
     where = "WHERE tr_lower(t.unvan) LIKE tr_lower(?) ESCAPE '\\' OR t.vkn_tckn LIKE ? ESCAPE '\\'";
     const pattern = likeContains(q);
     positional.push(pattern, pattern);
@@ -36,11 +34,34 @@ router.get('/', (req, res) => {
            (SELECT COUNT(*) FROM documents d WHERE d.satici_id = t.id) as satici_belge_sayisi,
            (SELECT COUNT(*) FROM documents d WHERE d.alici_id = t.id) as alici_belge_sayisi
     FROM taraflar t ${where}
-    ORDER BY t.unvan COLLATE NOCASE
+    ${siralamaSql(sorgu, SIRALAMA, 'tr_sirala(t.unvan)', 't.id')}
     LIMIT ? OFFSET ?
   `).all(...positional, limit, offset);
 
-  res.json({ total: countRow.total, limit, offset, data: rows });
+  return { total: countRow.total, data: rows };
+}
+
+// GET /api/taraflar?q=&sirala=&yon=&limit=&offset= — unvan veya VKN/TCKN'ye göre ara
+router.get('/', (req, res) => {
+  const limit = clampInt(req.query.limit, { def: 50, min: 1, max: 500 });
+  const offset = clampInt(req.query.offset, { def: 0, min: 0, max: 1e9 });
+  const { total, data } = taraflariGetir({ ...req.query, limit, offset });
+  res.json({ total, limit, offset, data });
+});
+
+// GET /api/taraflar/disa-aktar.xlsx — aynı süzgeçle tüm sonuçlar
+router.get('/disa-aktar.xlsx', (req, res) => {
+  const { q, sirala, yon } = req.query;
+  xlsxGonder(res, 'taraflar', 'Taraflar', [
+    { baslik: 'Unvan', genislik: 50, deger: (t) => t.unvan },
+    { baslik: 'VKN/TCKN', genislik: 14, deger: (t) => t.vkn_tckn },
+    { baslik: 'Vergi Dairesi', genislik: 20, deger: (t) => t.vergi_dairesi },
+    { baslik: 'Adres', genislik: 50, deger: (t) => t.adres },
+    { baslik: 'E-Posta', genislik: 28, deger: (t) => t.eposta },
+    { baslik: 'Telefon', genislik: 16, deger: (t) => t.telefon },
+    { baslik: 'Satıcı Olduğu Belge', tip: 'sayi', deger: (t) => t.satici_belge_sayisi },
+    { baslik: 'Alıcı Olduğu Belge', tip: 'sayi', deger: (t) => t.alici_belge_sayisi },
+  ], taraflariGetir({ q, sirala, yon }).data);
 });
 
 // PATCH /api/taraflar/:id — taraf bilgisini düzelt (tüm belgelerine yansır)
@@ -58,7 +79,7 @@ router.patch('/:id', (req, res) => {
 
   const sets = Object.keys(fields).map((k) => `${k} = :${k}`).join(', ');
   try {
-    db.prepare(`UPDATE taraflar SET ${sets} WHERE id = :__id`).run({ ...fields, __id: id });
+    db.prepare(`UPDATE taraflar SET ${sets}, elle_duzeltildi = 1 WHERE id = :__id`).run({ ...fields, __id: id });
   } catch (err) {
     if (/UNIQUE.*vkn_tckn/i.test(err.message)) {
       return res.status(409).json({ error: 'Bu VKN/TCKN başka bir tarafta zaten kayıtlı' });

@@ -1,7 +1,7 @@
 {
   "header": {
     "belge_tipi": "FATURA",
-    "belge_no": "RF02026000000007",
+    "belge_no": "ORN2026000000007",
     "ettn": "a1b2c3d4-e5f6-47a8-9b0c-d1e2f3a4b5c6",
     "senaryo": "TICARIFATURA",
     "fatura_tipi": "SATIS",
@@ -15,7 +15,7 @@
     "alici_unvan": "Örnek Sistem Bilişim Danışmanlık Yazılım Donanım A.Ş.",
     "alici_vkn_tckn": "1234567890",
     "alici_vergi_dairesi": "Merkez Vergi Dairesi",
-    "alici_eposta": "muhasebe@ornekbilisim.com",
+    "alici_eposta": "muhasebe@bilisim1.example",
     "alici_adres": "200 Sokak No:1 D:1 Örnekmah - Örnekilçe - Örnekşehir Örnekilçe / Örnekşehir Türkiye",
     "mal_hizmet_toplam_tutari": 15000,
     "hesaplanan_kdv_toplam": 3000,

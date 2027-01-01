@@ -5,6 +5,69 @@ Bu projedeki dikkate değer değişiklikler bu dosyada belgelenir.
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına,
 sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [1.8.0] - 2027-01-01
+
+### Eklendi
+
+- **Şablondan bağımsız fatura okuyucu** (`genelFatura.js`): sütun adlarına değil kalem aritmetiğine bakar; e-Fatura, e-Arşiv, fiyatsız e-İrsaliye, döviz, tevkifat, ÖİV, KDV dahil fiyat ve etiketleri resimde kalan belgeleri destekler.
+- **Google Gemini desteği** (AI Studio, ücretsiz katman): `GEMINI_API_KEY`, `npm run llm:dene`; kota hatasında bekleme, yeniden deneme ve yedek model.
+- **Alış fiyatı takibi**: `GET /api/fiyatlar` ve **Fiyat Takibi** sekmesi.
+- **Ürün birleştirme**: satıcıların farklı ad ve birim verdiği aynı ürün tek üründe karşılaştırılır (`/api/urunler`).
+- **KDV özeti** (`/api/kdv`, **KDV** sekmesi): ay ay hesaplanan/indirilecek KDV, oran kırılımı, tevkifat ve iadeler; Excel.
+- **Cari takip** (`/api/cari`, **Cari** sekmesi): borç/alacak, vadesi geçen, ödeme/tahsilat girişi, dönem dökümü; Excel.
+- **İrsaliye takibi** (`/api/irsaliyeler`, **İrsaliyeler** sekmesi): faturası görünmeyen irsaliyeler, olası eşleşme, elle bağlama.
+- **Yeni belge alanları** (migration `0006_muhasebe.sql`): para birimi, döviz kuru, diğer vergiler, KDV tevkifatı, stopaj, vade, irsaliye no. Eski belgelerde dolması için PDF yeniden yüklenmelidir.
+- Firma ayarları panelden girilir (`/api/ayarlar`); `COMPANY_VKN` geçerli kalır.
+- Şüpheli belgeyi tek düğmeyle onaylama ("Belge Doğru, Onayla").
+- Yedeğe belgelerin PDF'leri de girer (`pdf/` klasörü, yalnız yeniler kopyalanır).
+- Satıcısı/alıcısı okunamayan belgeye panelden taraf bağlama (`POST /api/documents/:id/taraf`).
+- Düzenleme formunda iskonto, matrah ve net tutar alanları.
+- **Poppler kurulum paketinin içinde** (`vendor/poppler`): ayrıca indirme ve PATH ayarı gerekmez; kaynaktan kurulumda `npm run poppler:indir`.
+- Depoya gerçek belge/kişisel veri girmesini engelleyen test (`gizlilik.test.js`).
+- **Elle düzeltme koruması**: panelden düzeltilmiş belge yeniden yüklenince ya da zamanlanmış ingest çalışınca ezilmez (`KORUNDU`); üzerine yazma yalnız panelden onayla yapılır (`POST /api/upload?uzerine_yaz=1`).
+- Panelde tek düğmeyle kaydetme, kaydedilmemiş değişiklik uyarısı, alan altında hata mesajı, belge penceresinden **Düzenle**, belgeyi yeni sekmede açma.
+- **PDF ile yan yana düzeltme**: kaynak PDF belge penceresinde formun yanında durur (`GET /api/documents/:id/pdf`).
+- **Gözden geçirme kuyruğu**: önceki/sonraki belge ve "Kaydet, Doğrula, Sonrakine Geç".
+- **Excel'e aktarma** (`.xlsx`, bağımlılıksız): belge, kalem, fiyat ve taraf listeleri; süzgece uyan tüm kayıtlar.
+- Sütun başlığından sıralama (Türkçe alfabe sırasıyla), hazır tarih aralıkları, satıcı/alıcı önerileri, seçince otomatik arama.
+- Sekme, süzgeç, sıralama, sayfa ve açık belge adreste tutulur; F5 ve Geri/İleri çalışır.
+- Klavye kısayolları: `/`, `↑↓`, `←→`, `Ctrl+S`, `Ctrl+Enter`, `Esc`.
+- Panelden düzeltilen satıcı/alıcı kaydını yeni faturalar geri değiştirmez, yalnız boş alanlarını doldurur.
+- Taraflar ve Gözden Geçir listelerinde sayfalama (200 kayıttan sonrası görünmüyordu).
+
+### Değiştirildi
+
+- **Dosya ve komut adları Türkçe**: `scripts/`, `src/` ve `test/` dosyaları ile npm komutları (`npm start` ve `npm test` npm'in kendi adları olduğu için aynı kaldı). Eski komut → yeni komut:
+  `ingest` → `aktar`, `eval` → `dogruluk`, `backup` → `yedek`, `generate-parser` → `ayristirici:uret`, `llm:test` → `llm:dene`, `pack:win` → `paketle`, `service:install` / `service:uninstall` → `servis:kur` / `servis:kaldir`, `task:install-ingest` / `task:uninstall-ingest` → `gorev:aktarim-kur` / `gorev:aktarim-kaldir`, `task:install-backup` / `task:uninstall-backup` → `gorev:yedek-kur` / `gorev:yedek-kaldir`.
+  Önceki sürümde kurulmuş zamanlanmış görevler eski klasördeki dosyaları çağırır; yeni sürüme geçince yeniden kurun.
+- **İskonto, matrah ve KDV hesabı tek modülde** (`tutarHesap.js`): belge geneli iskonto kalemlere kuruşu kuruşuna paylaştırılır, çok oranlı KDV ve KDV sonrası indirim ayrılır.
+- Kalemi, toplamı veya satıcısı olmayan belge ve miktar × fiyat ≠ tutar durumu artık BAŞARILI değil ŞÜPHELİ sayılır.
+- Kalem düzeltilince iskonto, net ve KDV birlikte güncellenir; panel `1.250,50` biçimini kabul eder.
+- xpdf `pdftotext` için `-table` modu kullanılır (`-layout` değerleri yanlış satıra kaydırıyordu).
+- Panel klavye ve ekran okuyucuyla kullanılabilir; tablo başlıkları sabit, tarihler `GG.AA.YYYY`, durum adları Türkçe, soluk yazılar okunur kontrastta.
+- Belge penceresi genişledi; satıcı, alıcı ve tutarlar yan yana, kalemler ilk ekranda.
+- Doğrulama mesajlarında alan kodları yerine Türkçe alan adları.
+- Birden çok belgeyi etkileyen taraf düzeltmesi önce onay ister.
+- Kalem aramadaki tutar toplamı tüm sonuçları kapsar; alış, satış, iade ve döviz ayrı toplanır, irsaliye toplanmaz (`GET /api/items` yanıtında `toplam_tutar` yerine `toplamlar`).
+- **Doğrulama sıkılaştı**: ödenecek tutar, vergiler dahil toplam ya da KDV oranı diğer tutarlarla açıklanamıyorsa belge artık BAŞARILI değil ŞÜPHELİ olur. Tevkifat ve stopaj farkı açıklıyorsa uyarı çıkmaz.
+- Silinen belgenin yüklenmiş PDF'i `data/silinenler/` klasörüne taşınır ve 30 gün sonra kalıcı silinir; başka belgenin kullandığı ya da yükleme klasörü dışındaki PDF'e dokunulmaz.
+- Fiyat takibinde kuru yazan dövizli alışlar TL karşılığıyla yer alır.
+- Tanınmayan ve taranmış PDF'ler kaybolmaz; "Gözden Geçir" listesine açıklamasıyla eklenir.
+
+### Düzeltildi
+
+- ÖTV, KDV matrahına eklenmiyordu.
+- Dövizli faturada TL karşılığı satırları döviz toplamlarına karışabiliyordu.
+- Yeniden doğrulama yalnız birkaç alanı denetliyor ve kaynak rozetlerini siliyordu.
+- Bir kalemi kaydetmek, formdaki diğer kaydedilmemiş değişiklikleri siliyordu.
+- Çok faturalı PDF'te yükleme özeti belge ile dosya sayısını karıştırıyordu ("3/1").
+- Servis kurulumunda bazı LLM ayarları yükseltilmiş sürece aktarılmıyordu.
+- Testler gerçek arşivi (`data/arsiv.sqlite`) açıp deneme kaydı ekleyip siliyordu; artık geçici veritabanı kullanır.
+
+### Güvenlik
+
+- Kalem ve fiyatları gerçek faturadan türemiş test örneği tamamen uydurma veriyle değiştirildi.
+
 ## [1.7.0] - 2026-10-17
 
 ### Eklendi

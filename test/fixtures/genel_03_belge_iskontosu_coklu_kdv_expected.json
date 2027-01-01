@@ -1,0 +1,49 @@
+{
+  "header": {
+    "belge_tipi": "FATURA",
+    "belge_no": "ABC2026000000003",
+    "ettn": "00000000-5a77-4c0d-9e21-7b64d0a1c903",
+    "duzenleme_tarihi": "2026-11-05",
+    "satici_vkn_tckn": "1234567890",
+    "alici_vkn_tckn": "9876543210",
+    "satici_unvan": "Örnek Yapı Malzemeleri Sanayi ve Ticaret A.Ş.",
+    "alici_unvan": "Deneme İnşaat Taahhüt Ltd. Şti.",
+    "kdv_matrahi": 38341.69,
+    "hesaplanan_kdv_toplam": 2178.24,
+    "toplam_iskonto": 3334.06,
+    "vergiler_dahil_toplam_tutar": 40519.93,
+    "odenecek_tutar": 40519.93
+  },
+  "items": [
+    {
+      "miktar": 25,
+      "birim": "Çuval",
+      "birim_fiyat": 890,
+      "iskonto_tutari": 1780,
+      "net_satir_tutari": 20470,
+      "kdv_orani": 1,
+      "kdv_tutari": 204.7,
+      "aciklama": "Ekmeklik Un 50 KG Çuval"
+    },
+    {
+      "miktar": 12,
+      "birim": "Teneke",
+      "birim_fiyat": 1450,
+      "iskonto_tutari": 1392,
+      "net_satir_tutari": 16008,
+      "kdv_orani": 10,
+      "kdv_tutari": 1600.8,
+      "aciklama": "Zeytinyağı 5 LT Teneke"
+    },
+    {
+      "miktar": 3,
+      "birim": "Koli",
+      "birim_fiyat": 675.25,
+      "iskonto_tutari": 162.06,
+      "net_satir_tutari": 1863.69,
+      "kdv_orani": 20,
+      "kdv_tutari": 372.74,
+      "aciklama": "Temizlik Seti Büyük Boy"
+    }
+  ]
+}

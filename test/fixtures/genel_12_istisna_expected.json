@@ -1,0 +1,29 @@
+{
+  "header": {
+    "belge_tipi": "FATURA",
+    "belge_no": "ABC2026000000012",
+    "ettn": "00000000-5a77-4c0d-9e21-7b64d0a1c912",
+    "duzenleme_tarihi": "2026-11-05",
+    "satici_vkn_tckn": "1234567890",
+    "alici_vkn_tckn": "9876543210",
+    "satici_unvan": "Örnek Yapı Malzemeleri Sanayi ve Ticaret A.Ş.",
+    "alici_unvan": "Deneme İnşaat Taahhüt Ltd. Şti.",
+    "kdv_matrahi": 64620,
+    "hesaplanan_kdv_toplam": 0,
+    "toplam_iskonto": 0,
+    "vergiler_dahil_toplam_tutar": 64620,
+    "odenecek_tutar": 64620
+  },
+  "items": [
+    {
+      "miktar": 300,
+      "birim": "Adet",
+      "birim_fiyat": 215.4,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 64620,
+      "kdv_orani": 0,
+      "kdv_tutari": 0,
+      "aciklama": "İhracat Ürünü Tekstil"
+    }
+  ]
+}

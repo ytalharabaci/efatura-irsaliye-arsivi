@@ -4,10 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
-const gibStandardInvoice = require('./gibStandardInvoice');
-const { validateDocument } = require('../validate');
-const { coerceResult } = require('../schema');
-const { repairDocumentText } = require('../repairKerning');
+const gibStandartFatura = require('./gibStandartFatura');
+const genelFatura = require('./genelFatura');
+const { validateDocument } = require('../dogrula');
+const { coerceResult } = require('../sema');
+const { repairDocumentText } = require('../harfAraligiOnar');
+const { hesaplaTutarlar } = require('../tutarHesap');
+const { ekAlanlariEkle } = require('../ekAlanlar');
 
 const PROJECT_ROOT = path.join(__dirname, '..', '..', '..');
 // LLM'in ürettiği parser'lar kurulumun verisidir, kaynak kodun parçası
@@ -19,7 +22,7 @@ function dynamicDir() {
 }
 
 const SANDBOX_TIMEOUT_MS = 1000;
-const NORMALIZE_SOURCE = fs.readFileSync(path.join(__dirname, '..', 'normalize.js'), 'utf8');
+const NORMALIZE_SOURCE = fs.readFileSync(path.join(__dirname, '..', 'donustur.js'), 'utf8');
 
 // Dinamik extractor'ın çalıştığı ortam: host realm'den hiçbir nesne
 // (fonksiyon, modül) içeri verilmez — `x.constructor.constructor` ile
@@ -72,7 +75,8 @@ function compileSandboxed(code, filename) {
 
 // Statik extractors
 const extractors = [
-  { name: 'gibStandardInvoice', extractor: gibStandardInvoice, type: 'standard' },
+  { name: 'gibStandartFatura', extractor: gibStandartFatura, type: 'standard' },
+  { name: 'genelFatura', extractor: genelFatura, type: 'standard' },
 ];
 
 function metaPath(name) {
@@ -248,6 +252,11 @@ function runOne(entry, text, rawText) {
   if (result == null || typeof result !== 'object' || !result.header) return null;
   if (entry.type === 'dynamic') result = coerceResult(result);
   if (!Array.isArray(result.items)) result.items = [];
+  // Tevkifat ve ÖTV tutarları matrahı ve doğrulamayı etkiler: hesap, ortak
+  // alanlar okunduktan sonra yinelenir (aynı sonuçta değerleri değiştirmez).
+  ekAlanlariEkle(result, text);
+  const hesap = hesaplaTutarlar(result);
+  result = { ...hesap, notlar: [...new Set([...(result.notlar || []), ...hesap.notlar])] };
   repairDocumentText(result, rawText);
   return {
     name: entry.name,

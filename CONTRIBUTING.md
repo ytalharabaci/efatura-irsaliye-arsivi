@@ -24,12 +24,13 @@ doğru parse edilmiyorsa:
 
 1. `pdftotext -layout belge.pdf çıktı.txt` ile metni çıkarın.
 2. Çıktıdaki **tüm kişisel verileri maskeleyin** (VKN/TCKN, ad-soyad, adres,
-   telefon, e-posta, ETTN). `test/fixtures/gib_standard_invoice_sample.txt`
+   telefon, e-posta, ETTN, belge no) ve **ürün adı, fiyat, tarih gibi ticari
+   içeriği uydurma değerlerle değiştirin**. `test/fixtures/gib_standard_invoice_sample.txt`
    dosyasındaki örnek biçimi izleyin.
 3. `src/ingest/extractors/` altına yeni adapter ekleyin ve
    `extractors/index.js` içinde kaydedin.
 4. Maskelenmiş fixture + beklenen JSON ile test yazın
-   (`test/extractor.test.js` örnek alınabilir).
+   (`test/ayristirici.test.js` örnek alınabilir).
 
 > **Önemli:** Gerçek kişisel veri içeren PDF veya metin dosyalarını asla
 > commit etmeyin. Bkz. [SECURITY.md](SECURITY.md).
@@ -37,7 +38,8 @@ doğru parse edilmiyorsa:
 ## Pull request süreci
 
 1. Fork'layıp konu dalı açın (`feat/...`, `fix/...`).
-2. `npm test` yeşil olmalı; yeni davranışa test ekleyin.
+2. `npm test` yeşil olmalı; yeni davranışa test ekleyin. Yeni dosya ve npm
+   komutu adları Türkçe olmalı (ör. `yedek-al.js`, `servis:kur`).
 3. Commit mesajlarında [Conventional Commits](https://www.conventionalcommits.org/tr/)
    biçimi tercih edilir (`feat:`, `fix:`, `docs:`…).
 4. PR açıklamasında *neyi neden* değiştirdiğinizi yazın.

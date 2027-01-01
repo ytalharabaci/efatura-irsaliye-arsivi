@@ -1,0 +1,32 @@
+Örnek Yapı Malzemeleri Sanayi ve               e-FATURA
+Ticaret A.Ş.
+Sanayi Mah. 12. Cadde No:5
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN: 1234567890
+SAYIN                                                               Özelleştirme
+Deneme İnşaat Taahhüt Ltd. Şti.                                                  TR1.2
+                                                                    No:
+Cumhuriyet Cad. No:10 D:4
+Çankaya / Ankara                                                    Senaryo:       TICARIFATURA
+Vergi Dairesi: Çankaya                                              Fatura Tipi:   SATIS
+VKN: 9876543210
+                                                                    Fatura No:     ABC2026000000003
+                                                                    Fatura
+                                                                                   05-11-2026 14:20
+                                                                    Tarihi:
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c903
+
+ Sıra No              Mal Hizmet              Miktar      Birim Fiyat KDV Oranı Mal Hizmet Tutarı
+         1 Ekmeklik Un 50 KG Çuval            25 Çuval     890,00 TL          %1,00        22.250,00 TL
+         2 Zeytinyağı 5 LT Teneke            12 Teneke 1.450,00 TL         %10,00          17.400,00 TL
+         3 Temizlik Seti Büyük Boy               3 Koli    675,25 TL       %20,00            2.025,75 TL
+                                                            Mal Hizmet Toplam Tutarı       41.675,75 TL
+                                                                       Toplam İskonto       3.334,06 TL
+                                                                Hesaplanan KDV(%1)            204,70 TL
+                                                              Hesaplanan KDV(%10)           1.600,80 TL
+                                                              Hesaplanan KDV(%20)             372,74 TL
+                                                           Vergiler Dahil Toplam Tutar     40.519,93 TL
+                                                                      Ödenecek Tutar       40.519,93 TL
+

@@ -1,0 +1,37 @@
+Örnek Yapı Malzemeleri Sanayi ve               e-FATURA
+Ticaret A.Ş.
+Sanayi Mah. 12. Cadde No:5
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN: 1234567890
+SAYIN                                                           Özelleştirme
+Deneme İnşaat Taahhüt Ltd. Şti.                                              TR1.2
+                                                                No:
+Cumhuriyet Cad. No:10 D:4
+Çankaya / Ankara                                                Senaryo:       TICARIFATURA
+Vergi Dairesi: Çankaya                                          Fatura Tipi:   SATIS
+VKN: 9876543210
+                                                                Fatura No:     ABC2026000000008
+                                                                Fatura
+                                                                               05-11-2026 14:20
+                                                                Tarihi:
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c908
+
+         Stok                                               Birim                    KDV       KDV
+Sıra                       Açıklama          Miktar Birim                  Tutar
+         Kodu                                               Fiyat                     %       Tutarı
+                    A4 80 GR Fotokopi
+    1 ST-001                                 15,00 Top      132,9000      1.993,50     20      398,70
+                    Kağıdı 500 LÜ
+                    Kablo NYM 3x2,5
+    2 ST-002                                  4,00 Makara 2.750,4500 11.001,80         20     2.200,36
+                    mm2 100 M
+                    Vida 3,5x25 YSB
+    3 ST-003                                 30,00 Kutu      88,3350      2.650,05     20      530,01
+                    1000 LİK
+                                                                           Toplam           15.645,35
+                                                                      KDV Matrahı           15.645,35
+                                                             Hesaplanan KDV (%20)            3.129,07
+                                                                    Ödenecek Tutar          18.774,42
+

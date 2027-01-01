@@ -1,0 +1,24 @@
+Örnek Yapı Malzemeleri Sanayi ve Ticaret INVOICE
+A.Ş.
+Sanayi Mah. 12. Cadde No:5
+Ostim / Ankara
+Tel: 0312 000 00 00
+Vergi Dairesi: Ostim
+VKN: 1234567890
+SAYIN                                                      Invoice
+Deneme İnşaat Taahhüt Ltd. Şti.                                          ABC2026000000014
+                                                           No:
+Cumhuriyet Cad. No:10 D:4
+Çankaya / Ankara                                           Invoice
+                                                                         05.11.2026
+Vergi Dairesi: Çankaya                                     Date:
+VKN: 9876543210
+ETTN: 00000000-5a77-4c0d-9e21-7b64d0a1c914
+
+   Item                  Description         Quantity       Unit Price            Amount
+          1 Steel Bracket Type B               1,200 pcs €3.45              €4,140.00
+          2 Freight                                1 unit €350.00           €350.00
+                                                                       Subtotal    €4,490.00
+                                                                     VAT (20%)      €898.00
+                                                                    Grand Total    €5,388.00
+

@@ -19,3 +19,14 @@ src/server/daemon/
 /*.pdf
 /*.Pdf
 /*.PDF
+
+# Gerçek belgeler ve onlardan üretilen dosyalar hiçbir klasörden depoya girmesin
+*.pdf
+*.PDF
+*.Pdf
+/uploads/
+/gercek/
+dynamic_*.js
+
+# Poppler ikili dosyaları: npm run poppler:indir ile gelir, kurulum zipine girer
+/vendor/

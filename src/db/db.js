@@ -9,6 +9,8 @@ const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', '..', 'data', 
 const SCHEMA_PATH = path.join(__dirname, 'schema.sql');
 const MIGRATIONS_DIR = path.join(__dirname, '..', '..', 'db', 'migrations');
 
+const TR_SIRA = { ç: 'c~', ğ: 'g~', ı: 'h~', ö: 'o~', ş: 's~', ü: 'u~' };
+
 let _db = null;
 
 function getDb() {
@@ -30,6 +32,12 @@ function getDb() {
   //   WHERE tr_lower(kolon) LIKE tr_lower(?)
   _db.function('tr_lower', { deterministic: true }, (s) =>
     s == null ? null : String(s).toLocaleLowerCase('tr-TR')
+  );
+
+  // Türkçe alfabe sırası: ç, ğ, ı, ö, ş, ü kendi harfinden hemen sonra gelir.
+  //   ORDER BY tr_sirala(kolon)
+  _db.function('tr_sirala', { deterministic: true }, (s) =>
+    s == null ? null : String(s).toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, (h) => TR_SIRA[h])
   );
 
   // schema.sql yalnızca gerçekten taze (boş) bir veritabanında bir kez

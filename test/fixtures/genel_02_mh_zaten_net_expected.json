@@ -1,0 +1,49 @@
+{
+  "header": {
+    "belge_tipi": "FATURA",
+    "belge_no": "ABC2026000000002",
+    "ettn": "00000000-5a77-4c0d-9e21-7b64d0a1c902",
+    "duzenleme_tarihi": "2026-11-05",
+    "satici_vkn_tckn": "1234567890",
+    "alici_vkn_tckn": "9876543210",
+    "satici_unvan": "Örnek Yapı Malzemeleri Sanayi ve Ticaret A.Ş.",
+    "alici_unvan": "Deneme İnşaat Taahhüt Ltd. Şti.",
+    "kdv_matrahi": 55116.39,
+    "hesaplanan_kdv_toplam": 11023.28,
+    "toplam_iskonto": 3773.49,
+    "vergiler_dahil_toplam_tutar": 66139.67,
+    "odenecek_tutar": 66139.67
+  },
+  "items": [
+    {
+      "miktar": 120,
+      "birim": "Adet",
+      "birim_fiyat": 185.5,
+      "iskonto_tutari": 2226,
+      "net_satir_tutari": 20034,
+      "kdv_orani": 20,
+      "kdv_tutari": 4006.8,
+      "aciklama": "Çimento CEM I 42,5 R Torba"
+    },
+    {
+      "miktar": 1250.5,
+      "birim": "Kg",
+      "birim_fiyat": 24.75,
+      "iskonto_tutari": 1547.49,
+      "net_satir_tutari": 29402.39,
+      "kdv_orani": 20,
+      "kdv_tutari": 5880.48,
+      "aciklama": "Nervürlü İnşaat Demiri 12 mm"
+    },
+    {
+      "miktar": 40,
+      "birim": "Adet",
+      "birim_fiyat": 142,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 5680,
+      "kdv_orani": 20,
+      "kdv_tutari": 1136,
+      "aciklama": "Alçı Sıva 35 KG"
+    }
+  ]
+}

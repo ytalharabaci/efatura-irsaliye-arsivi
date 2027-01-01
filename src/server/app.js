@@ -112,14 +112,20 @@ app.use((req, res, next) => {
 app.use(express.static(path.join(__dirname, '..', 'web')));
 
 // API route'ları
-app.use('/api/documents', require('./routes/documents'));
-app.use('/api/documents', require('./routes/documents_detail'));
-app.use('/api/documents', require('./routes/documents_crud'));
-app.use('/api/items', require('./routes/items_search'));
-app.use('/api/items', require('./routes/items_crud'));
+app.use('/api/documents', require('./routes/belgeler'));
+app.use('/api/documents', require('./routes/belge_detay'));
+app.use('/api/documents', require('./routes/belge_duzenle'));
+app.use('/api/items', require('./routes/kalem_arama'));
+app.use('/api/items', require('./routes/kalem_duzenle'));
 app.use('/api/taraflar', require('./routes/taraflar'));
-app.use('/api/upload', require('./routes/upload'));
-app.use('/api/extractors', require('./routes/extractors'));
+app.use('/api/fiyatlar', require('./routes/fiyatlar'));
+app.use('/api/urunler', require('./routes/urunler'));
+app.use('/api/kdv', require('./routes/kdv'));
+app.use('/api/cari', require('./routes/cari'));
+app.use('/api/irsaliyeler', require('./routes/irsaliyeler'));
+app.use('/api/ayarlar', require('./routes/ayarlar'));
+app.use('/api/upload', require('./routes/yukleme'));
+app.use('/api/extractors', require('./routes/ayristiricilar'));
 
 // Bilinmeyen API yolu → JSON 404 (SPA fallback'ine düşüp HTML dönmesin)
 app.use('/api', (req, res) => {
@@ -142,6 +148,7 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
+  require('./kaynakPdf').silinenleriTemizle();
   app.listen(PORT, HOST, () => {
     console.log(`e-Fatura Arşivi çalışıyor: http://${HOST}:${PORT}`);
   });

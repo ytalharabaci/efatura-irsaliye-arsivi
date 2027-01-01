@@ -1,0 +1,39 @@
+{
+  "header": {
+    "belge_tipi": "FATURA",
+    "belge_no": "ABC2026000000015",
+    "ettn": "00000000-5a77-4c0d-9e21-7b64d0a1c915",
+    "duzenleme_tarihi": "2026-11-05",
+    "satici_vkn_tckn": "1234567890",
+    "alici_vkn_tckn": "9876543210",
+    "satici_unvan": "Örnek Yapı Malzemeleri Sanayi ve Ticaret A.Ş.",
+    "alici_unvan": "Deneme İnşaat Taahhüt Ltd. Şti.",
+    "kdv_matrahi": 13137.2,
+    "hesaplanan_kdv_toplam": 2627.44,
+    "toplam_iskonto": 1062.5,
+    "vergiler_dahil_toplam_tutar": 15764.64,
+    "odenecek_tutar": 15764.64
+  },
+  "items": [
+    {
+      "miktar": 2,
+      "birim": "Adet",
+      "birim_fiyat": 4250,
+      "iskonto_tutari": 1062.5,
+      "net_satir_tutari": 7437.5,
+      "kdv_orani": 20,
+      "kdv_tutari": 1487.5,
+      "aciklama": "Paslanmaz Çelik Mutfak Evyesi Çift Gözlü Damlalıklı Sağ 120x50 Mat Yüzey Sifon Dahil Montaj Aparatlı Profesyonel Seri"
+    },
+    {
+      "miktar": 3,
+      "birim": "Adet",
+      "birim_fiyat": 1899.9,
+      "iskonto_tutari": 0,
+      "net_satir_tutari": 5699.7,
+      "kdv_orani": 20,
+      "kdv_tutari": 1139.94,
+      "aciklama": "Endüstriyel Tip Duvar Bataryası Uzun Gövdeli Krom Kaplama Seramik Salmastralı Dönebilir Borulu Beş Yıl Garantili Model"
+    }
+  ]
+}
