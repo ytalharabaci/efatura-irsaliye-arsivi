@@ -20,9 +20,10 @@ kurmanız gerekmez.
      açılışlarda **`BASLAT.bat`** dosyasına çift tıklayın (masaüstüne kısayolunu
      koyabilirsiniz). Açılan siyah pencereyi kapatınca program da kapanır.
    - **Windows servisi**: bilgisayar her açıldığında otomatik başlar; ağdaki
-     başka bilgisayarlar da paneli kullanacaksa bunu seçin. Tek bir UAC (yönetici) onayı ister; kurum ağına açık kurulumda
-     panel parolası belirlemeniz önerilir. Güvenlik duvarı kuralı (yalnızca
-     yerel alt ağ, TCP 8888) otomatik eklenir.
+     başka bilgisayarlar da paneli kullanacaksa bunu seçin. Tek bir UAC
+     (yönetici) onayı ister; kurum ağına açık kurulumda panel parolası
+     belirlemeniz önerilir. Güvenlik duvarı kuralı (yalnızca yerel alt ağ,
+     TCP 8888) otomatik eklenir.
 
 ## İlk kullanım
 

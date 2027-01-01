@@ -5,6 +5,15 @@ Bu projedeki dikkate değer değişiklikler bu dosyada belgelenir.
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına,
 sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [1.9.1] - 2027-01-01
+
+### Düzeltildi
+
+- Klasör ya da Windows kullanıcı adında Türkçe harf varsa servis kurulamıyordu.
+- Servis kurulumu, panel gerçekten açılmadan "kuruldu" demiyor; kapı başka bir programdaysa (ör. açık `BASLAT.bat`) bunu söylüyor.
+- Servis kurulumu `.env` dosyasındaki ayarları da kullanıyor (ör. `HOST=127.0.0.1`).
+- Başka klasörden kurulmuş servis `servis:kaldir` ile kaldırılabiliyor; servis durunca program arkada açık kalmıyor.
+
 ## [1.9.0] - 2027-01-01
 
 ### Eklendi

@@ -16,7 +16,10 @@
 // duvarı kuralı da otomatik eklenir (zaten yönetici yetkisiyle çalışıyoruz).
 
 const os = require('os');
+const net = require('net');
 const path = require('path');
+// .env'deki ayarlar da (ör. HOST, PORT) servise gömülür; ortam değişkeni önceliklidir.
+try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* ayar dosyası yok */ }
 const { execFileSync } = require('child_process');
 const { Service } = require('node-windows');
 const { ensureElevated } = require('./yonetici-izni');
@@ -28,6 +31,8 @@ ensureElevated(__filename);
 
 const PORT = process.env.PORT || '8888';
 const HOST = process.env.HOST || '0.0.0.0';
+const YEREL = HOST === '0.0.0.0' ? '127.0.0.1' : HOST;
+process.exitCode = 1;   // yalnız panel yanıt verince 0 olur
 
 const env = [
   { name: 'PORT', value: PORT },
@@ -78,6 +83,15 @@ for (const name of [
   if (process.env[name]) env.push({ name, value: process.env[name] });
 }
 
+// node-windows kurulum ayarlarını ekrana döküyor; kullanıcıya gösterilmez.
+const winsw = require('node-windows/lib/winsw');
+const xmlUret = winsw.generateXml;
+winsw.generateXml = (ayar) => {
+  const log = console.log;
+  console.log = () => {};
+  try { return xmlUret(ayar); } finally { console.log = log; }
+};
+
 const svc = new Service({
   name: 'EFaturaArsivServisi',
   description: 'e-Fatura/e-İrsaliye arşiv web sunucusu.',
@@ -97,7 +111,6 @@ svc.on('alreadyinstalled', () => {
   console.error('Güncellemek için servisi ilk kurduğunuz klasörde önce kaldırın:');
   console.error('  npm run servis:kaldir');
   console.error('sonra bu kurulumu yeniden çalıştırın.');
-  process.exitCode = 1;
 });
 
 // Ağdaki diğer makinelerin kullanacağı gerçek IPv4 adresleri (localhost hariç)
@@ -113,7 +126,22 @@ function yerelIPler() {
   return out;
 }
 
-svc.on('start', () => {
+/** Servisin gerçekten açıldığını görmek için panelin yanıtını bekler (parola/gizli yol yanıtı da sayılır). */
+async function yanitVeriyorMu() {
+  for (const son = Date.now() + 60_000; Date.now() < son;) {
+    try { await fetch(`http://${YEREL}:${PORT}/`, { signal: AbortSignal.timeout(3000) }); return true; } catch { /* henüz açılmadı */ }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return false;
+}
+
+svc.on('start', async () => {
+  if (!await yanitVeriyorMu()) {
+    console.error(`HATA: Servis kuruldu ama panel http://localhost:${PORT} adresinde açılmadı.`);
+    console.error(`Günlükler: ${path.join(__dirname, '..', 'daemon')}`);
+    return;
+  }
+  process.exitCode = 0;
   console.log(`Servis çalışıyor: http://localhost:${PORT} (bind: ${HOST})`);
   console.log('Bilgisayar her açıldığında otomatik başlayacak.');
   const agdan = HOST === '0.0.0.0';
@@ -165,4 +193,11 @@ svc.on('error', (err) => {
   console.error('Servis hatası:', err);
 });
 
-svc.install();
+const baglanti = net.connect({ port: Number(PORT), host: YEREL });
+baglanti.on('error', () => svc.install());     // kapı boş
+baglanti.on('connect', () => {
+  baglanti.destroy();
+  if (svc.exists) { svc.install(); return; }   // zaten kurulu uyarısını verir
+  console.error(`HATA: ${PORT} numaralı kapı kullanımda, servis kurulmadı.`);
+  console.error('Program açıksa BASLAT.bat penceresini kapatıp yeniden deneyin.');
+});

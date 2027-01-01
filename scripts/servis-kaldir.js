@@ -37,6 +37,9 @@ svc.on('uninstall', () => {
   forceRemoveService();
 });
 
+// Servis başka klasörden kurulmuş ya da dosyaları silinmiş olabilir.
+svc.on('alreadyuninstalled', forceRemoveService);
+
 svc.on('error', (err) => {
   console.log('node-windows kaldırıcı uyarısı:', err && err.message ? err.message : err);
   console.log('Servis sc.exe ile doğrudan kaldırılıyor...');
