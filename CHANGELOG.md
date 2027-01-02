@@ -5,6 +5,22 @@ Bu projedeki dikkate değer değişiklikler bu dosyada belgelenir.
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına,
 sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [1.11.0] - 2027-01-02
+
+### Eklendi
+
+- **XML ve zip yükleme**: e-Fatura / e-İrsaliye XML'i doğrudan okunur; toplu indirilen zip açılmadan yüklenir. Aynı faturanın XML'i ve PDF'i tek kayıt olur: bilgiler XML'den, görüntü PDF'ten gelir.
+- **İptal işareti**: iptal edilen fatura arşivde kalır, KDV, cari, fiyat ve irsaliye takibine girmez. Belgeler listesinde süzülebilir.
+- **Firma birleştirme**: Taraflar sekmesinde aynı firmanın kayıtları seçilip tek kayıtta toplanır.
+- **Klasörden fiş**: toplu aktarma ve günlük aktarım görevi, adı "Fişler" olan klasördeki fotoğrafları da okur. Her fotoğraf yapay zekaya bir kez gönderilir; başka klasördeki fotoğraf gönderilmez.
+- Kurulum sihirbazı günlük yedeği sorar. Yedek klasörü `.env` dosyasında `BACKUP_DIR` ile değiştirilebilir.
+
+### Düzeltildi
+
+- Önceki sürümlerde yüklenmiş, ETTN'si okunamayan fatura yeniden yüklenince ikinci kez ekleniyordu.
+- Kayıtlı fiş fotoğrafı yeniden yüklenirken yapay zeka yanıt vermezse fazladan "Hatalı" kayıt açılıyordu.
+- Toplu aktarmada tek bir okunamayan dosya (ör. başka programda açık) kalan dosyaları durduruyordu.
+
 ## [1.10.1] - 2027-01-02
 
 ### Düzeltildi

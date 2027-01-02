@@ -36,7 +36,7 @@ function fiyatlariGetir(req) {
     FROM items i
     JOIN documents d ON d.id = i.document_id
     LEFT JOIN taraflar s ON s.id = d.satici_id
-    WHERE d.belge_tipi = 'FATURA' AND d.parse_durumu = 'BASARILI'
+    WHERE d.belge_tipi = 'FATURA' AND d.parse_durumu = 'BASARILI' AND d.iptal = 0
       AND COALESCE(d.parse_notu, '') NOT LIKE '%Proforma%' AND NOT ${satici.sql}
   `).all(...satici.params)
     // İade alış değildir; kuru bilinmeyen döviz TL fiyatla karşılaştırılamaz.

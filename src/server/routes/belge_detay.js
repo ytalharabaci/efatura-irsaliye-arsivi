@@ -41,7 +41,10 @@ router.get('/:id', (req, res) => {
     ek.irsaliyeler = ayirNo(doc.irsaliye_nolari).map((belge_no) => ({ belge_no, id: bul.get(belge_no, doc.satici_id)?.id ?? null }));
   }
   const kaynak = kaynakPdfYolu(doc.kaynak_dosya);
-  res.json({ ...doc, ...ek, items, pdf_var: kaynak != null, kaynak_resim: kaynak != null && !/\.pdf$/i.test(kaynak) });
+  // XML'in panelde gösterilecek görüntüsü yoktur; yalnız indirilir.
+  const kaynak_xml = kaynak != null && /\.xml$/i.test(kaynak);
+  const pdf_var = kaynak != null && !kaynak_xml;
+  res.json({ ...doc, ...ek, items, pdf_var, kaynak_xml, kaynak_resim: pdf_var && !/\.pdf$/i.test(kaynak) });
 });
 
 // GET /api/documents/:id/pdf — belgenin okunduğu PDF ya da fiş fotoğrafı. Yol istemciden alınmaz,
@@ -55,10 +58,17 @@ router.get('/:id/pdf', (req, res) => {
   if (!yol) return res.status(404).json({ error: 'Kaynak PDF diskte bulunamadı' });
 
   const icerik = fs.readFileSync(yol);
+  const ek = (tur, ad) => `${tur}; filename*=UTF-8''${encodeURIComponent(ad).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16))}`;
+  if (/\.xml$/i.test(yol)) {
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Disposition', ek('attachment', path.basename(yol)));
+    res.setHeader('Cache-Control', 'no-store');
+    return res.send(icerik);
+  }
   const resim = resimTuru(icerik);
   if (!resim && icerik.subarray(0, 1024).indexOf('%PDF-') === -1) return res.status(415).json({ error: 'Kaynak dosya geçerli bir PDF değil' });
   res.setHeader('Content-Type', resim ? resim.mime : 'application/pdf');
-  res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(path.basename(yol)).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16))}`);
+  res.setHeader('Content-Disposition', ek('inline', path.basename(yol)));
   res.setHeader('Cache-Control', 'no-store');
   // Yalnız panelin kendi penceresi içinde gösterilebilir
   res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");

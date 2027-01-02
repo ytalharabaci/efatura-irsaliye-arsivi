@@ -28,7 +28,7 @@ const {
 } = require('./extractors/index');
 const { validateDocument } = require('./dogrula');
 const { readPdfQrs, findQrForSegment, mergeQrIntoHeader } = require('./karekod');
-const { readEmbeddedUbl } = require('./gomuluXml');
+const { readEmbeddedUbl, ublBelgeleri, xmlMetni } = require('./gomuluXml');
 const { hesaplaTutarlar } = require('./tutarHesap');
 const { paraKodu } = require('./ekAlanlar');
 const { isoTarih } = require('./donustur');
@@ -38,6 +38,7 @@ const DURUM_SIRASI = { BASARILI: 0, KORUNDU: 1, SUPHELI: 2, TANINMAYAN: 3, HATAL
 
 const KAYNAK_ETIKETI = {
   xml: '📄 Gömülü UBL XML',
+  'xml-dosya': '📄 UBL XML dosyası',
   dynamic: '🤖 Yapay Zeka Özel Parser',
   'llm-direct': '🤖 Yapay Zeka doğrudan çıkarım (yerel LLM)',
   foto: '🤖 Fotoğraftan yapay zeka ile okundu',
@@ -171,6 +172,8 @@ async function extractSegment(text, { rawText = null, qr = null, options = {}, l
   return best;
 }
 
+const kalemSayisi = (db, id) => db.prepare('SELECT COUNT(*) AS n FROM items WHERE document_id = ?').get(id).n;
+
 /** Belgenin kaydı panelden elle düzeltilmişse KORUNDU sonucu, değilse null. */
 function korunanSonuc(db, header, options) {
   const kayit = db && !options.elleDuzeltileniEz ? oncekiKayit(db, header) : null;
@@ -181,7 +184,7 @@ function korunanSonuc(db, header, options) {
     document_id: kayit.id,
     belge_no: kayit.belge_no,
     ettn: kayit.ettn,
-    kalem_sayisi: db.prepare('SELECT COUNT(*) AS n FROM items WHERE document_id = ?').get(kayit.id).n,
+    kalem_sayisi: kalemSayisi(db, kayit.id),
   };
 }
 
@@ -196,8 +199,29 @@ function finalizeSegment(db, aday, kaynak_dosya, options = {}, konum = {}) {
   const header = { ...aday.result.header, kaynak_dosya, ...konum };
   const items = aday.result.items;
 
+  const onceki = db ? oncekiKayit(db, header) : null;
+  const xmlden = aday.type === 'xml' || aday.type === 'xml-dosya';
+  const pdf = /\.pdf$/i;
+  // XML'i yüklenmiş belgenin PDF'i gelince yalnız görüntüsü olarak bağlanır:
+  // metinden okunan değer resmi XML'in yerini almaz.
+  const xmlKaydi = onceki && !xmlden && /^📄/.test(onceki.parse_notu || '') && !(onceki.elle_duzeltildi && options.elleDuzeltileniEz);
+  if (xmlKaydi && (pdf.test(kaynak_dosya) || !pdf.test(onceki.kaynak_dosya))) {
+    db.prepare('UPDATE documents SET kaynak_dosya = ?, dosya_ozeti = ?, dosya_sirasi = ? WHERE id = ?')
+      .run(kaynak_dosya, konum.dosya_ozeti ?? null, konum.dosya_ozeti ? konum.dosya_sirasi : null, onceki.id);
+  }
   const korunan = korunanSonuc(db, header, options);
   if (korunan) return { ...korunan, extractor: aday.name, kaynak: aday.type };
+  if (xmlKaydi) {
+    return {
+      durum: onceki.parse_durumu, mesaj: 'Bilgiler bu belgenin XML\'inden okunmuştu, değişmedi; dosya görüntüsü olarak bağlandı.',
+      document_id: onceki.id, belge_no: onceki.belge_no, ettn: onceki.ettn, kalem_sayisi: kalemSayisi(db, onceki.id),
+      extractor: aday.name, kaynak: aday.type,
+    };
+  }
+  // XML'in görüntüsü yoktur: belgenin PDF'i ya da fotoğrafı zaten varsa o kalır.
+  if (aday.type === 'xml-dosya' && onceki && !/\.xml$/i.test(onceki.kaynak_dosya)) {
+    for (const k of ['kaynak_dosya', 'dosya_ozeti', 'dosya_sirasi']) header[k] = onceki[k];
+  }
 
   const parcalar = [];
   if (KAYNAK_ETIKETI[aday.type]) parcalar.push(KAYNAK_ETIKETI[aday.type]);
@@ -262,12 +286,7 @@ async function ingestPdf(db, pdfPath, kaynak_dosya, options = {}) {
   // 1. Gömülü UBL XML: varsa metin ayrıştırmaya gerek yok.
   const xmlBelgeleri = options.embeddedXml === false ? [] : await readEmbeddedUbl(pdfPath);
   if (xmlBelgeleri.length) {
-    for (const [dosya_sirasi, { result: ham }] of xmlBelgeleri.entries()) {
-      const result = hesaplaTutarlar(ham, { matrahKesin: ham.header.kdv_matrahi != null });
-      const validation = validateDocument(result.header, result.items);
-      belgeler.push(finalizeSegment(db, { name: 'embeddedUbl', type: 'xml', result, validation }, kaynak_dosya, options, { dosya_ozeti, dosya_sirasi }));
-    }
-    return aggregate(belgeler);
+    return aggregate(xmlBelgeleri.map(({ result }, dosya_sirasi) => xmlKaydet(db, result, 'xml', kaynak_dosya, options, { dosya_ozeti, dosya_sirasi })));
   }
 
   let text;
@@ -310,6 +329,52 @@ async function ingestPdf(db, pdfPath, kaynak_dosya, options = {}) {
   return aggregate(belgeler);
 }
 
+function xmlKaydet(db, ham, type, kaynak_dosya, options, konum) {
+  const result = hesaplaTutarlar(ham, { matrahKesin: ham.header.kdv_matrahi != null });
+  const validation = validateDocument(result.header, result.items);
+  return finalizeSegment(db, { name: type === 'xml' ? 'embeddedUbl' : 'ublXml', type, result, validation }, kaynak_dosya, options, konum);
+}
+
+/**
+ * Ayrı indirilmiş e-Fatura / e-İrsaliye XML dosyasını kaydeder. Dönüş biçimi ingestPdf ile aynıdır.
+ * Fatura ya da irsaliye olmayan XML (ör. kabul/ret yanıtı) kaydedilmez.
+ */
+async function ingestXml(db, xmlYolu, kaynak_dosya, options = {}) {
+  const bayt = fs.readFileSync(xmlYolu);
+  const sonuclar = ublBelgeleri(xmlMetni(bayt));
+  if (!sonuclar.length) {
+    return { durum: 'HATALI', mesaj: 'Bu XML bir e-Fatura ya da e-İrsaliye değil; kaydedilmedi.', belge_sayisi: 0, belgeler: [] };
+  }
+  const dosya_ozeti = ozet(bayt);
+  return aggregate(sonuclar.map((ham, dosya_sirasi) => xmlKaydet(db, ham, 'xml-dosya', kaynak_dosya, options, { dosya_ozeti, dosya_sirasi })));
+}
+
+/**
+ * Önceki sürümlerin kayıtlarında dosya özeti yoktur. ETTN'siz ya da elle
+ * düzeltilmiş olanların özeti diskteki dosyadan tamamlanır ki aynı dosya
+ * yeniden yüklenince tanınsın. Birden çok belgeli dosyada sıra bilinemez.
+ */
+function ozetleriTamamla(db, dosyaYolu) {
+  const eksik = db.prepare(`SELECT id, kaynak_dosya FROM documents d WHERE dosya_ozeti IS NULL AND (ettn IS NULL OR elle_duzeltildi = 1)
+    AND (SELECT COUNT(*) FROM documents x WHERE x.kaynak_dosya = d.kaynak_dosya) = 1`).all();
+  const yaz = db.prepare('UPDATE documents SET dosya_ozeti = ?, dosya_sirasi = 0 WHERE id = ?');
+  for (const d of eksik) {
+    const yol = dosyaYolu(d.kaynak_dosya);
+    if (yol) try { yaz.run(ozet(fs.readFileSync(yol)), d.id); } catch { /* dosya okunamıyor: özet boş kalır */ }
+  }
+}
+
+/** Klasördeki fotoğraf daha önce okundu mu? Yapay zeka yanıt vermediyse yeniden denenir. */
+function fotografIslendi(db, resimYolu) {
+  let h;
+  try { h = ozet(fs.readFileSync(resimYolu)); } catch { return false; }
+  return Boolean(db.prepare(`SELECT 1 FROM islenen_fotograflar WHERE dosya_ozeti = ?
+    UNION SELECT 1 FROM documents WHERE dosya_ozeti = ? AND (parse_durumu <> 'HATALI' OR elle_duzeltildi = 1)`).get(h, h));
+}
+function fotografiIsaretle(db, resimYolu) {
+  db.prepare('INSERT OR IGNORE INTO islenen_fotograflar (dosya_ozeti) VALUES (?)').run(ozet(fs.readFileSync(resimYolu)));
+}
+
 /**
  * Fiş / slip fotoğrafını yapay zekayla okuyup kaydeder. Dönüş biçimi ingestPdf ile aynıdır.
  * Okunamayan fotoğraf HATALI kaydolur; panelden elle doldurulabilir.
@@ -317,10 +382,10 @@ async function ingestPdf(db, pdfPath, kaynak_dosya, options = {}) {
 async function ingestFotograf(db, resimYolu, kaynak_dosya, options = {}) {
   const resim = fs.readFileSync(resimYolu);
   const dosya_ozeti = ozet(resim);
-  const { ham, error } = await fotografiOku(resim, options);
+  const { ham, error, gecici } = await fotografiOku(resim, options);
   if (error) {
     const document_id = db ? saveError(db, kaynak_dosya, error, { dosya_ozeti, tip: 'FIS' }) : undefined;
-    return { durum: 'HATALI', mesaj: error, document_id, belge_sayisi: 0, belgeler: [] };
+    return { durum: 'HATALI', mesaj: error, gecici: Boolean(gecici), document_id, belge_sayisi: 0, belgeler: [] };
   }
   const { header, items, sorunlar } = fistenBelge(ham);
 
@@ -435,7 +500,8 @@ function findOrCreateTaraf(db, fields, { elle = false, koru = false } = {}) {
  * kayıtlarda dosya yolu ile belge no birlikte aranır.
  */
 function oncekiKayit(db, { ettn = null, belge_no = null, kaynak_dosya = null, dosya_ozeti = null, dosya_sirasi = 0 }) {
-  const bul = (kosul, ...p) => db.prepare(`SELECT id, belge_no, ettn, satici_id, alici_id, fatura_no, olusturma_tarihi, elle_duzeltildi
+  const bul = (kosul, ...p) => db.prepare(`SELECT id, belge_no, ettn, satici_id, alici_id, fatura_no, olusturma_tarihi, elle_duzeltildi,
+      iptal, kaynak_dosya, dosya_ozeti, dosya_sirasi, parse_durumu, parse_notu
     FROM documents WHERE ${kosul} ORDER BY elle_duzeltildi DESC, id LIMIT 1`).get(...p);
   return (ettn && bul('ettn = ?', ettn))
     || (dosya_ozeti && bul('dosya_ozeti = ? AND dosya_sirasi = ? AND (ettn IS NULL OR ? IS NULL OR elle_duzeltildi = 1)', dosya_ozeti, dosya_sirasi, ettn))
@@ -497,13 +563,13 @@ function upsertDocument(db, header, items, { tarafiKoru = false } = {}) {
       senaryo, fatura_tipi, satici_id, alici_id,
       mal_hizmet_toplam_tutari, toplam_iskonto, kdv_matrahi, hesaplanan_kdv_toplam, vergiler_dahil_toplam_tutar, odenecek_tutar,
       para_birimi, doviz_kuru, diger_vergiler, tevkifat_tutari, stopaj_tutari, vade_tarihi, irsaliye_nolari, fatura_no,
-      notlar, kaynak_dosya, dosya_ozeti, dosya_sirasi, parse_durumu, parse_notu
+      notlar, kaynak_dosya, dosya_ozeti, dosya_sirasi, parse_durumu, parse_notu, iptal
     ) VALUES (
       :id, COALESCE(:olusturma_tarihi, CURRENT_TIMESTAMP), :belge_tipi, :belge_no, :ettn, :duzenleme_tarihi, :duzenleme_zamani,
       :senaryo, :fatura_tipi, :satici_id, :alici_id,
       :mal_hizmet_toplam_tutari, :toplam_iskonto, :kdv_matrahi, :hesaplanan_kdv_toplam, :vergiler_dahil_toplam_tutar, :odenecek_tutar,
       :para_birimi, :doviz_kuru, :diger_vergiler, :tevkifat_tutari, :stopaj_tutari, :vade_tarihi, :irsaliye_nolari, :fatura_no,
-      :notlar, :kaynak_dosya, :dosya_ozeti, :dosya_sirasi, :parse_durumu, :parse_notu
+      :notlar, :kaynak_dosya, :dosya_ozeti, :dosya_sirasi, :parse_durumu, :parse_notu, :iptal
     )
   `);
 
@@ -516,7 +582,7 @@ function upsertDocument(db, header, items, { tarafiKoru = false } = {}) {
   try {
     // Aynı belge varsa sil-yeniden-yaz. DELETE, INSERT ile aynı transaction
     // içinde: insert başarısız olursa eski kayıt da geri gelir.
-    // Elle bağlanan fatura ve tarafların ödemeleri yeni kayda taşınır.
+    // Elle bağlanan fatura, iptal işareti ve tarafların ödemeleri yeni kayda taşınır.
     const onceki = oncekiKayit(db, header);
     const satici_id = belgeTarafi(db, saticiAlanlari, onceki?.satici_id, { koru: tarafiKoru });
     const alici_id = belgeTarafi(db, aliciAlanlari, onceki?.alici_id, { koru: tarafiKoru });
@@ -558,6 +624,7 @@ function upsertDocument(db, header, items, { tarafiKoru = false } = {}) {
       dosya_sirasi: header.dosya_ozeti ? header.dosya_sirasi ?? 0 : null,
       parse_durumu: header.parse_durumu ?? 'BASARILI',
       parse_notu: header.parse_notu ?? null,
+      iptal: onceki?.iptal ?? 0,
     });
     const document_id = Number(result.lastInsertRowid);
     for (const item of items) {
@@ -594,9 +661,11 @@ function saveError(db, kaynak_dosya, mesaj, { dosya_ozeti = null, dosya_sirasi =
   // Dosya adından belge tipini tahmin et; bilinmiyorsa FATURA varsayılan
   const lower = kaynak_dosya.toLowerCase();
   const belge_tipi = tip || (lower.includes('irsaliye') ? 'IRSALIYE' : 'FATURA');
-  // Okunamayan dosya panelden elle doldurulduysa o kayıt geçerlidir.
-  const elle = db.prepare(`SELECT id FROM documents WHERE elle_duzeltildi = 1
-    AND ((dosya_ozeti = ? AND dosya_sirasi = ?) OR (dosya_ozeti IS NULL AND kaynak_dosya = ? AND (ettn IS NULL OR parse_durumu = 'HATALI')))`)
+  // Okunamayan dosya panelden elle doldurulduysa ya da aynı dosya daha önce
+  // okunduysa (ör. yapay zeka bu kez yanıt vermedi) o kayıt geçerlidir.
+  const elle = db.prepare(`SELECT id FROM documents WHERE
+    (dosya_ozeti = ? AND dosya_sirasi = ? AND (elle_duzeltildi = 1 OR iptal = 1 OR parse_durumu <> 'HATALI'))
+    OR (elle_duzeltildi = 1 AND (dosya_ozeti IS NULL AND kaynak_dosya = ? AND (ettn IS NULL OR parse_durumu = 'HATALI')))`)
     .get(dosya_ozeti, dosya_sirasi, kaynak_dosya);
   if (elle) return elle.id;
   db.exec('BEGIN');
@@ -617,4 +686,6 @@ function saveError(db, kaynak_dosya, mesaj, { dosya_ozeti = null, dosya_sirasi =
   }
 }
 
-module.exports = { ingestPdf, ingestFotograf, extractSegment, upsertDocument, saveError, findOrCreateTaraf };
+module.exports = {
+  ingestPdf, ingestXml, ingestFotograf, aggregate, llmAllowed, ozetleriTamamla, fotografIslendi, fotografiIsaretle, extractSegment, upsertDocument, saveError, findOrCreateTaraf,
+};

@@ -7,7 +7,7 @@ const { clampInt, likeContains, siralamaSql, karOrani } = require('../sorguYardi
 const { xlsxGonder } = require('../xlsx');
 const { ayarlariOku, firmaSql, iadeMi } = require('../muhasebe');
 
-const TUR_SIRASI = ['ALIS', 'ALIS_IADE', 'SATIS', 'SATIS_IADE', 'FATURA', 'IADE', 'FIS', 'IRSALIYE'];
+const TUR_SIRASI = ['ALIS', 'ALIS_IADE', 'SATIS', 'SATIS_IADE', 'FATURA', 'IADE', 'FIS', 'IRSALIYE', 'IPTAL'];
 
 const SIRALAMA = {
   belge_no: 'd.belge_no',
@@ -42,23 +42,24 @@ function kalemleriGetir({ limit = -1, offset = 0, ...sorgu }) {
   const satici = firmaSql('s.vkn_tckn', firma_vkn);
   const alici = firmaSql('a.vkn_tckn', firma_vkn);
   const gruplar = db.prepare(`
-    SELECT d.belge_tipi, d.fatura_tipi, COALESCE(d.para_birimi, 'TRY') as para_birimi,
+    SELECT d.iptal, d.belge_tipi, d.fatura_tipi, COALESCE(d.para_birimi, 'TRY') as para_birimi,
            ${satici.sql} as giden, ${alici.sql} as gelen,
            COUNT(*) as adet, SUM(COALESCE(i.net_satir_tutari, i.mal_hizmet_tutari)) as tutar
     FROM items i JOIN documents d ON d.id = i.document_id
     LEFT JOIN taraflar s ON s.id = d.satici_id LEFT JOIN taraflar a ON a.id = d.alici_id
-    WHERE ${whereSql} GROUP BY 1, 2, 3, 4, 5
+    WHERE ${whereSql} GROUP BY 1, 2, 3, 4, 5, 6
   `).all(...satici.params, ...alici.params, ...whereParams);
   const toplamlar = new Map();
   let total = 0;
   for (const g of gruplar) {
     total += g.adet;
     const iade = iadeMi(g.fatura_tipi);
-    const tur = g.belge_tipi !== 'FATURA' ? g.belge_tipi
+    const tur = g.iptal ? 'IPTAL' : g.belge_tipi !== 'FATURA' ? g.belge_tipi
       : g.gelen && !g.giden ? (iade ? 'SATIS_IADE' : 'ALIS')
         : g.giden && !g.gelen ? (iade ? 'ALIS_IADE' : 'SATIS') : (iade ? 'IADE' : 'FATURA');
-    const para_birimi = tur === 'IRSALIYE' ? null : g.para_birimi;
-    const t = toplamlar.get(`${tur}|${para_birimi}`) || { tur, para_birimi, adet: 0, tutar: tur === 'IRSALIYE' ? null : 0 };
+    const toplanmaz = tur === 'IRSALIYE' || tur === 'IPTAL';
+    const para_birimi = toplanmaz ? null : g.para_birimi;
+    const t = toplamlar.get(`${tur}|${para_birimi}`) || { tur, para_birimi, adet: 0, tutar: toplanmaz ? null : 0 };
     t.adet += g.adet;
     if (t.tutar !== null) t.tutar = Math.round((t.tutar + (g.tutar || 0)) * 100) / 100;
     toplamlar.set(`${tur}|${para_birimi}`, t);
@@ -69,7 +70,7 @@ function kalemleriGetir({ limit = -1, offset = 0, ...sorgu }) {
            i.iskonto_orani, i.iskonto_tutari, i.net_satir_tutari,
            i.kdv_orani, i.kdv_tutari, i.mal_hizmet_tutari,
            d.id as document_id, d.belge_no, d.belge_tipi, d.fatura_tipi, d.para_birimi, d.duzenleme_tarihi,
-           s.unvan as satici_unvan, a.unvan as alici_unvan, d.parse_durumu
+           s.unvan as satici_unvan, a.unvan as alici_unvan, d.parse_durumu, d.iptal
     FROM items i
     JOIN documents d ON d.id = i.document_id
     LEFT JOIN taraflar s ON s.id = d.satici_id

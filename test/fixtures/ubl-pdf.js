@@ -1,8 +1,7 @@
 'use strict';
 
-/** Testler için: eki uydurma UBL-TR faturası olan en küçük PDF'i üretir. */
-function ublPdf({ ettn, belgeNo }) {
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+/** Uydurma UBL-TR faturası. */
+const ublXml = ({ ettn, belgeNo }) => `<?xml version="1.0" encoding="UTF-8"?>
 <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
   xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
@@ -22,7 +21,10 @@ function ublPdf({ ettn, belgeNo }) {
     <cbc:LineExtensionAmount currencyID="TRY">1000.00</cbc:LineExtensionAmount>
     <cac:Item><cbc:Name>Deneme Ürünü</cbc:Name></cac:Item><cac:Price><cbc:PriceAmount currencyID="TRY">250.00</cbc:PriceAmount></cac:Price></cac:InvoiceLine>
 </Invoice>`;
-  const veri = Buffer.from(xml, 'utf8');
+
+/** Eki bu fatura olan en küçük PDF. */
+function ublPdf(fatura) {
+  const veri = Buffer.from(ublXml(fatura), 'utf8');
   const nesneler = [
     '<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(fatura.xml) 4 0 R] >> >> >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
@@ -44,4 +46,4 @@ function ublPdf({ ettn, belgeNo }) {
   return Buffer.concat(parcalar);
 }
 
-module.exports = { ublPdf };
+module.exports = { ublPdf, ublXml };

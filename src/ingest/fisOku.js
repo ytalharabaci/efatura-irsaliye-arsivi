@@ -2,7 +2,7 @@
 
 // Yazar kasa fişi, e-Arşiv slibi ve kart slibi fotoğrafını yapay zekaya okutur.
 // Fotoğraf maskelenemediğinden yapılandırılmış sağlayıcıya olduğu gibi gider;
-// bu yalnız panelden fotoğraf yüklenince olur. Model yazanı aktarır, net tutar
+// bu yalnız panelden yüklenen ya da "Fişler" klasörüne konan fotoğrafta olur. Model yazanı aktarır, net tutar
 // ve KDV burada hesaplanır: yanlış okunan rakam toplamlarla tutmayıp yakalansın.
 
 const { resolveLlmConfig, hasUsableConfig, chatCompletion, cleanGeneratedCode } = require('./llmAyristiriciUret');
@@ -152,7 +152,7 @@ function fistenBelge(ham) {
 /**
  * Fotoğrafı yapay zekaya okutur.
  * @param {Buffer} resim
- * @returns {Promise<{ ham?: object, error?: string }>}
+ * @returns {Promise<{ ham?: object, error?: string, gecici?: boolean }>} gecici: yeniden denenebilir
  */
 async function fotografiOku(resim, options = {}) {
   const config = resolveLlmConfig(options);
@@ -179,11 +179,11 @@ async function fotografiOku(resim, options = {}) {
     if (!res.ok && !res.gecici) res = await chatCompletion(messages, c, { response_format: { type: 'json_object' } });
     if (res.ok) break;
   }
-  if (!res.ok) return { error: `Fotoğraf okunamadı: ${res.error}` };
+  if (!res.ok) return { error: `Fotoğraf okunamadı: ${res.error}`, gecici: true };
 
   let ham;
   try { ham = JSON.parse(cleanGeneratedCode(res.content)); } catch { /* aşağıda bildirilir */ }
-  if (!ham || typeof ham !== 'object') return { error: 'Fotoğraf okunamadı: yapay zeka geçerli bir yanıt vermedi. Yeniden yüklemeyi deneyin.' };
+  if (!ham || typeof ham !== 'object') return { error: 'Fotoğraf okunamadı: yapay zeka geçerli bir yanıt vermedi. Yeniden yüklemeyi deneyin.', gecici: true };
   if (!Object.hasOwn(BELGE_TIPI, ham.tur)) return { error: 'Fotoğrafta fiş, fatura ya da kart slibi bulunamadı.' };
   return { ham };
 }
