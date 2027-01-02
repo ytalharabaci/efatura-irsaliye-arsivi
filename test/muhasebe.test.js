@@ -156,6 +156,22 @@ test('cari: vade faturadan, yoksa firmanın gününden; ödeme en eski vadeyi ka
   assert.equal((await iste('PUT', `/api/cari/${ted}/vade`, { vade_gunu: -1 })).status, 400);
 });
 
+test('cari: avansın vadesi geçmiş sayılmaz; fazla ödemede önce iade faturası açık kalır', () => {
+  const avans = { tur: 'ODEME', tarih: '2026-06-01', vade: '2026-06-01', tutar: -50000 };
+  assert.deepEqual(vadeDurumu([avans], '2026-07-01'), { bakiye: -50000, geciken: 0, en_eski_vade: null });
+  const iade = { tur: 'ALIS_IADE', tarih: '2026-05-01', vade: '2026-05-31', tutar: -30000 };
+  assert.deepEqual(vadeDurumu([iade, avans], '2026-07-01'), { bakiye: -80000, geciken: 30000, en_eski_vade: '2026-05-31' });
+  const devir = { tur: 'DEVIR_BORC', tarih: '2026-01-01', vade: '2026-01-01', tutar: 10000 };
+  assert.equal(vadeDurumu([devir], '2026-07-01').geciken, 10000);
+});
+
+test('takvimde olmayan tarih kaydedilmez; eski bozuk kayıt cari ekranını düşürmez', async () => {
+  const r = await iste('POST', `/api/cari/${ted}/odemeler`, { yon: 'ODEME', tarih: '2026-02-31', tutar: 10 });
+  assert.equal(r.status, 400);
+  db.prepare("INSERT INTO documents (belge_tipi, belge_no, duzenleme_tarihi, satici_id, alici_id, odenecek_tutar, kaynak_dosya, parse_durumu) VALUES ('FATURA', 'B1', '2026-13-01', ?, ?, 100, 'b.pdf', 'BASARILI')").run(ted, biz);
+  assert.equal((await iste('GET', '/api/cari')).status, 200);
+});
+
 test('irsaliye: numarayla kesin, kalemle olası eşleşme; elle bağlama ve takip dışı', async () => {
   const irs = (no, ek, kalemler) => belge('gelen', { belge_tipi: 'IRSALIYE', belge_no: no, ...ek }, kalemler);
   const a = irs('IRS1', {}, [{ ad: 'Vida' }]);

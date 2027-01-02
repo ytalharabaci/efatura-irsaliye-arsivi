@@ -4,7 +4,7 @@
 // alanları: para birimi, döviz kuru, KDV tevkifatı, stopaj, vade, irsaliye no.
 // Okuyucunun kendi bulduğu değer ezilmez, yalnız boş alan doldurulur.
 
-const { parseTrDate } = require('./donustur');
+const { parseTrDate, isoTarih } = require('./donustur');
 
 const PARA_KODU = {
   TL: 'TRY', TRY: 'TRY', TRL: 'TRY', '₺': 'TRY', USD: 'USD', $: 'USD', EUR: 'EUR', EURO: 'EUR', '€': 'EUR', GBP: 'GBP', '£': 'GBP',
@@ -69,7 +69,7 @@ function ekAlanlar(text, header = {}) {
   let vade = null;
   for (const l of satirlar) {
     const m = /(?:vade|son\s*odeme)\s*(?:tarihi)?\s*:?\s*(\d{1,2}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{4}|\d{4}-\d{2}-\d{2})/.exec(l);
-    if (m) { vade = /^\d{4}-/.test(m[1]) ? m[1] : parseTrDate(m[1]); break; }
+    if (m) { vade = isoTarih(m[1]) ?? parseTrDate(m[1]); break; }
   }
 
   const irsaliyeler = new Set();

@@ -12,7 +12,11 @@ const YASAL_FATURA_GUNU = 7; // VUK 231/5: teslimden itibaren en geç 7 gün
 const kurus = (x) => Math.round((x || 0) * 100);
 const tl = (k) => k / 100;
 const bugun = () => new Date().toLocaleDateString('sv-SE');
-const gunEkle = (tarih, gun) => new Date(Date.parse(tarih) + gun * 864e5).toISOString().slice(0, 10);
+/** Takvimde olmayan tarih (elle girilmiş eski kayıt) ekranı düşürmesin: olduğu gibi kalır. */
+const gunEkle = (tarih, gun) => {
+  const t = Date.parse(tarih) + gun * 864e5;
+  return Number.isNaN(t) ? tarih : new Date(t).toISOString().slice(0, 10);
+};
 const gunFarki = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const iadeMi = (tip) => /[İI]ADE/.test(String(tip || '').toLocaleUpperCase('tr-TR'));
 const dovizMi = (para) => Boolean(para) && para !== 'TRY';
@@ -214,13 +218,15 @@ function cariHareketleri(db, ayarlar, tarafId = null) {
 /**
  * Açık kalan tutarın ne kadarının vadesi geçmiş? Ödemeler vadesi en eski
  * faturayı kapatır sayılır: açık bakiye en yeni vadeden geriye dağıtılır.
+ * Açık kalan ödeme ya da tahsilat avanstır: karşılığında fatura beklenir,
+ * vadesi yoktur. Önce faturalar sayılır, artan tutar avans kalır.
  */
 function vadeDurumu(hareketler, gun = bugun()) {
   const bakiye = hareketler.reduce((t, h) => t + h.tutar, 0);
   let kalan = Math.abs(bakiye);
   let geciken = 0;
   let enEski = null;
-  const ayniYon = hareketler.filter((h) => h.tutar * bakiye > 0).sort((a, b) => b.vade.localeCompare(a.vade));
+  const ayniYon = hareketler.filter((h) => h.tutar * bakiye > 0 && h.tur !== 'ODEME' && h.tur !== 'TAHSILAT').sort((a, b) => b.vade.localeCompare(a.vade));
   for (const h of ayniYon) {
     if (!kalan) break;
     const acik = Math.min(kalan, Math.abs(h.tutar));

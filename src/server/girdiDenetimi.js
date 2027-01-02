@@ -1,5 +1,7 @@
 'use strict';
 
+const { isoTarih } = require('../ingest/donustur');
+
 /**
  * CRUD endpoint'leri için alan doğrulayıcıları. Her doğrulayıcı
  * { ok: true, val } veya { ok: false, mesaj } döndürür.
@@ -63,6 +65,7 @@ function isoTarihVeyaNull(v) {
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) {
     return { ok: false, mesaj: 'YYYY-AA-GG formatında olmalı' };
   }
+  if (!isoTarih(v)) return { ok: false, mesaj: 'takvimde olmayan bir tarih' };
   return { ok: true, val: v };
 }
 

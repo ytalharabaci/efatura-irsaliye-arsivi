@@ -29,8 +29,9 @@ doğru parse edilmiyorsa:
    dosyasındaki örnek biçimi izleyin.
 3. `src/ingest/extractors/` altına yeni adapter ekleyin ve
    `extractors/index.js` içinde kaydedin.
-4. Maskelenmiş fixture + beklenen JSON ile test yazın
-   (`test/ayristirici.test.js` örnek alınabilir).
+4. Maskelenmiş metni `test/fixtures/<ad>_sample.txt`, doğru değerleri
+   `<ad>_expected.json` olarak ekleyin; `npm run dogruluk` ve `npm test`
+   ikisini alan alan karşılaştırır, ayrı test yazmak gerekmez.
 
 > **Önemli:** Gerçek kişisel veri içeren PDF veya metin dosyalarını asla
 > commit etmeyin. Bkz. [SECURITY.md](SECURITY.md).

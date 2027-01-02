@@ -278,7 +278,7 @@ test('elle düzeltilmiş belge yeniden yüklenince korunur, yalnız onayla ezili
   const ikinci = await upload('koruma.pdf', pdf);
   assert.equal(ikinci.json.durum, 'BASARILI');
   const yeniId = ikinci.json.document_id;
-  assert.notEqual(yeniId, id);
+  assert.equal(yeniId, id, 'yeniden aktarım belge bağlantısını bozmamalı');
 
   const kalemId = (await get(`/api/documents/${yeniId}`)).json.items[0].id;
   await send('PATCH', `/api/items/${kalemId}`, { aciklama: 'Elle düzeltildi' });

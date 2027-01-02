@@ -6,7 +6,7 @@
 // ve KDV burada hesaplanır: yanlış okunan rakam toplamlarla tutmayıp yakalansın.
 
 const { resolveLlmConfig, hasUsableConfig, chatCompletion, cleanGeneratedCode } = require('./llmAyristiriciUret');
-const { parseTrNumber, parseTrDate, isValidVknTckn, isUuid } = require('./donustur');
+const { parseTrNumber, parseTrDate, isoTarih, isValidVknTckn, isUuid } = require('./donustur');
 const { yuvarla, toplamToleransi, KDV_ORANLARI } = require('./tutarHesap');
 
 // Gemini satır içi veride isteğin tamamını 20 MB ile sınırlar; base64 üçte bir büyütür.
@@ -129,7 +129,7 @@ function fistenBelge(ham) {
       belge_tipi,
       belge_no: metinAl(ham.belge_no),
       ettn: isUuid(ettn) ? ettn : null,
-      duzenleme_tarihi: tarih && (/^\d{4}-\d{2}-\d{2}$/.test(tarih) ? tarih : parseTrDate(tarih)),
+      duzenleme_tarihi: isoTarih(tarih) ?? parseTrDate(tarih),
       duzenleme_zamani: saat ? `${saat[1].padStart(2, '0')}:${saat[2]}${saat[3] || ''}` : null,
       satici_unvan: metinAl(ham.isyeri_adi),
       satici_vkn_tckn: vknAl(ham.vkn, 'İşyeri'),

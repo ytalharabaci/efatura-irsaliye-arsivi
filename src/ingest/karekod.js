@@ -12,7 +12,7 @@ const path = require('node:path');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const { resolvePopplerBin } = require('./pdfMetni');
-const { parseTrNumber, parseTrDate } = require('./donustur');
+const { parseTrNumber, parseTrDate, isoTarih } = require('./donustur');
 
 const execFileAsync = promisify(execFile);
 
@@ -39,8 +39,7 @@ function qrNumber(v) {
 function qrDate(v) {
   if (!v) return null;
   const s = String(v).trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  return parseTrDate(s);
+  return isoTarih(s) ?? parseTrDate(s);
 }
 
 /**
