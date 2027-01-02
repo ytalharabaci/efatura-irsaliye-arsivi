@@ -2,7 +2,8 @@
 
 // Bazı entegratörler fatura PDF'ine belgenin UBL-TR XML'ini ek (embedded
 // file) olarak koyar. XML varsa metin ayrıştırmaya hiç gerek kalmaz: alanlar
-// doğrudan resmi belgeden okunur (en yüksek güven).
+// doğrudan resmi belgeden okunur (en yüksek güven). Ayrı indirilen XML
+// dosyası da aynı yoldan okunur.
 
 const fs = require('node:fs');
 const os = require('node:os');
@@ -30,7 +31,7 @@ function decodeEntities(s) {
   return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
     if (e[0] === '#') {
       const cp = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return Number.isFinite(cp) ? String.fromCodePoint(cp) : m;
+      return cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m;
     }
     return ENTITIES[e.toLowerCase()] ?? m;
   });
@@ -157,13 +158,36 @@ function vergiToplami(doc, kosul) {
   return kurus(t);
 }
 
+const UBL_KOKLERI = new Set(['Invoice', 'DespatchAdvice']);
+
 /**
  * UBL-TR Invoice / DespatchAdvice XML'ini extractor sonucuna çevirir.
  * @returns {{ header: object, items: object[] } | null}
  */
 function ublToResult(xml) {
   const doc = parseXml(xml);
-  if (!doc || !['Invoice', 'DespatchAdvice'].includes(doc.name)) return null;
+  return doc && UBL_KOKLERI.has(doc.name) ? belgeyiCevir(doc) : null;
+}
+
+/** Zarf (StandardBusinessDocument) içindekiler dahil XML'deki bütün fatura ve irsaliyeler. */
+function ublBelgeleri(xml) {
+  const bulunan = [];
+  const gez = (d) => { if (UBL_KOKLERI.has(d.name)) bulunan.push(belgeyiCevir(d)); else d.children.forEach(gez); };
+  const kok = parseXml(xml);
+  if (kok) gez(kok);
+  return bulunan;
+}
+
+/** XML baytlarını bildirilen karakter kümesine göre metne çevirir. */
+function xmlMetni(buf) {
+  if (buf[0] === 0xff && buf[1] === 0xfe) return new TextDecoder('utf-16le').decode(buf);
+  if (buf[0] === 0xfe && buf[1] === 0xff) return new TextDecoder('utf-16be').decode(buf);
+  const kume = /^[^>]{0,200}?encoding\s*=\s*["']([\w.-]+)["']/.exec(buf.toString('latin1', 0, 300))?.[1] || 'utf-8';
+  try { return new TextDecoder(kume).decode(buf); } catch { return new TextDecoder('utf-8').decode(buf); }
+}
+const xmlMi = (buf) => /^\s*<(?:\?xml|!--|[A-Za-z])/.test(xmlMetni(buf.subarray(0, 300)));
+
+function belgeyiCevir(doc) {
   const irsaliye = doc.name === 'DespatchAdvice';
 
   const satici = partyFields(child(doc, irsaliye ? 'DespatchSupplierParty' : 'AccountingSupplierParty', 'Party'));
@@ -273,4 +297,4 @@ async function readEmbeddedUbl(pdfPath) {
   }
 }
 
-module.exports = { parseXml, ublToResult, readEmbeddedUbl };
+module.exports = { parseXml, ublToResult, ublBelgeleri, xmlMetni, xmlMi, readEmbeddedUbl };

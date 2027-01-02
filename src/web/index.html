@@ -55,6 +55,7 @@
           <option value="BASARILI">Başarılı</option>
           <option value="SUPHELI">Şüpheli</option>
           <option value="HATALI">Hatalı</option>
+          <option value="IPTAL">İptal</option>
         </select></label>
       <label class="filtre"><span>Satıcı</span>
         <input type="text" id="f-satici" name="satici" list="satici-onerileri" autocomplete="off" placeholder="Örn. Örnek Gıda…" /></label>
@@ -180,7 +181,8 @@
         <input type="text" id="taraf-q" name="taraf" autocomplete="off" spellcheck="false" placeholder="Örn. Örnek Gıda veya 1234567890…" size="40" /></label>
       <button id="btn-taraf-ara">Ara</button>
     </div>
-    <p class="info">Satıcı/alıcı kayıtları. Burada yapılan düzeltme, o tarafın geçtiği tüm belgelere yansır ve yeni faturalarla geri değişmez.</p>
+    <p class="info">Satıcı/alıcı kayıtları. Burada yapılan düzeltme, o tarafın geçtiği tüm belgelere yansır ve yeni faturalarla geri değişmez. Aynı firma iki kez kayıtlıysa ikisini de işaretleyip birleştirin.</p>
+    <div id="taraf-birlestir"></div>
     <div id="taraf-sonuc"></div>
     <nav id="taraf-pagination" class="pagination" aria-label="Taraf sayfaları"></nav>
   </section>
@@ -196,10 +198,10 @@
       </div>
     </div>
     <button type="button" id="drop-zone">
-      <span class="drop-baslik">PDF’leri ya da fiş fotoğraflarını pencereye sürükleyin<br>veya tıklayıp seçin</span>
-      <span class="drop-alt">e-Fatura / e-İrsaliye PDF’leri (GİB yazdırılabilir görünüm); yazar kasa fişi, e-Arşiv ve kart sliplerinin fotoğrafı (JPG, PNG). Aynı ETTN tekrar yüklenirse eski kayıt güncellenir; elle düzelttiğiniz belgeler size sorulmadan değiştirilmez.</span>
+      <span class="drop-baslik">XML, PDF, zip ya da fiş fotoğraflarını pencereye sürükleyin<br>veya tıklayıp seçin</span>
+      <span class="drop-alt">e-Fatura / e-İrsaliye XML’i (en doğru sonucu verir) ve PDF’i; ikisini de yüklerseniz bilgiler XML’den okunur, PDF görüntüsü olarak bağlanır. Toplu indirilen zip’i açmadan yükleyebilirsiniz. Ayrıca yazar kasa fişi, e-Arşiv ve kart sliplerinin fotoğrafı (JPG, PNG). Aynı ETTN tekrar yüklenirse eski kayıt güncellenir; elle düzelttiğiniz belgeler size sorulmadan değiştirilmez.</span>
     </button>
-    <input type="file" id="file-input" name="pdf" aria-label="PDF ya da fotoğraf dosyaları" accept=".pdf,application/pdf,image/jpeg,image/png,image/webp" multiple hidden />
+    <input type="file" id="file-input" name="pdf" aria-label="XML, PDF, zip ya da fotoğraf dosyaları" accept=".pdf,.xml,.zip,application/pdf,image/jpeg,image/png,image/webp" multiple hidden />
     <div id="yukle-sonuc"></div>
   </section>
 

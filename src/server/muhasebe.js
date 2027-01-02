@@ -48,7 +48,7 @@ function firmaSql(kolon, vknler) {
 function faturalariGetir(db, { firma_vkn }, { baslangic, bitis, fisler = false } = {}) {
   const satici = firmaSql('s.vkn_tckn', firma_vkn);
   const alici = firmaSql('a.vkn_tckn', firma_vkn);
-  const kosul = [fisler ? "d.belge_tipi IN ('FATURA', 'FIS')" : "d.belge_tipi = 'FATURA'"];
+  const kosul = [fisler ? "d.belge_tipi IN ('FATURA', 'FIS')" : "d.belge_tipi = 'FATURA'", 'd.iptal = 0'];
   const params = [];
   // Tarihsiz belge dönemi bilinmediğinden elenmez, "hesaba katılmayan"da görünür.
   if (baslangic) { kosul.push('(d.duzenleme_tarihi IS NULL OR d.duzenleme_tarihi >= ?)'); params.push(baslangic); }
@@ -314,14 +314,14 @@ function irsaliyeDurumlari(db, ayarlar, id = null) {
     SELECT d.id, d.belge_no, d.duzenleme_tarihi, d.satici_id, d.alici_id, d.fatura_no, d.parse_durumu,
            s.unvan as satici_unvan, a.unvan as alici_unvan, ${satici.sql} as giden, ${alici.sql} as gelen
     FROM documents d LEFT JOIN taraflar s ON s.id = d.satici_id LEFT JOIN taraflar a ON a.id = d.alici_id
-    WHERE d.belge_tipi = 'IRSALIYE' AND (? IS NULL OR d.id = ?)
+    WHERE d.belge_tipi = 'IRSALIYE' AND ((? IS NULL AND d.iptal = 0) OR d.id = ?)
     ORDER BY d.duzenleme_tarihi DESC, d.id DESC
   `).all(...satici.params, ...alici.params, id, id);
   if (!irsaliyeler.length) return [];
 
   const faturalar = db.prepare(`
     SELECT id, belge_no, duzenleme_tarihi, satici_id, alici_id, irsaliye_nolari FROM documents
-    WHERE belge_tipi = 'FATURA' AND parse_durumu <> 'HATALI' AND COALESCE(parse_notu, '') NOT LIKE '%Proforma%'
+    WHERE belge_tipi = 'FATURA' AND iptal = 0 AND parse_durumu <> 'HATALI' AND COALESCE(parse_notu, '') NOT LIKE '%Proforma%'
     ORDER BY duzenleme_tarihi, id
   `).all();
   const noyaGore = new Map();

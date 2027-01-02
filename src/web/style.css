@@ -121,6 +121,7 @@ tbody tr:hover td.satis-fiyati { background: #f5ebc9; }
 .badge-HATALI     { background: #fee2e2; color: #991b1b; }
 .badge-KORUNDU    { background: #e0e7ff; color: #3730a3; }
 .badge-TANINMAYAN { background: #e5e7eb; color: #374151; }
+.badge-IPTAL      { background: #374151; color: #ffffff; }
 .badge-ai         { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); color: #ffffff; margin-left: 4px; box-shadow: 0 1px 3px rgba(168,85,247,0.3); }
 .badge-src        { background: #e0f2fe; color: #075985; margin-left: 4px; }
 
@@ -347,6 +348,7 @@ td small { color: #595959; }
 .secim-cubugu .btn-gri, .ayar-formu .btn-gri, .row-actions .btn-gri { background: #666 !important; }
 th.secim, td.secim { width: 34px; text-align: center; }
 td.secim input { width: 16px; height: 16px; cursor: pointer; }
+th.secim-sutunu { width: 36px; }
 .uye-listesi { list-style: none; margin-bottom: 12px; }
 .uye-listesi li { padding: 4px 0; font-size: 13px; }
 .satir-formu { display: flex; gap: 4px; }

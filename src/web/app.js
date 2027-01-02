@@ -27,13 +27,15 @@ const fmtTarih = (v) => hucre(tarihMetni(v));
 
 // Veritabanı kodlarının ekrandaki karşılıkları
 const ETIKET = {
-  BASARILI: 'Başarılı', SUPHELI: 'Şüpheli', HATALI: 'Hatalı', TANINMAYAN: 'Tanınmadı', KORUNDU: 'Korundu',
+  BASARILI: 'Başarılı', SUPHELI: 'Şüpheli', HATALI: 'Hatalı', TANINMAYAN: 'Tanınmadı', KORUNDU: 'Korundu', IPTAL: 'İptal',
   FATURA: 'Fatura', IRSALIYE: 'İrsaliye', FIS: 'Fiş', SLIP: 'Kart slibi',
 };
 const etiket = (kod) => ETIKET[kod] || String(kod ?? '-');
 function durumRozeti(durum, baslik = '') {
   return `<span class="badge badge-${esc(durum)}"${baslik ? ` title="${esc(baslik)}"` : ''}>${esc(etiket(durum))}</span>`;
 }
+/** Arşivdeki belgenin rozeti: iptal edildiyse okuma durumu değil "İptal" yazar. */
+const belgeRozeti = (d) => (d.iptal ? durumRozeti('IPTAL', 'İptal edildi; hiçbir hesaba girmez') : durumRozeti(d.parse_durumu));
 
 // Okuma notlarında geçen alan kodlarının ekrandaki adları
 const ALAN_ADI = {
@@ -89,6 +91,7 @@ function yukleniyor(el, metin = 'Yükleniyor…') {
 function kaynakRozetleri(notu) {
   if (!notu) return '';
   let html = '';
+  if (notu.includes('UBL XML dosyası')) html += '<span class="badge badge-src" title="Alanlar belgenin resmi UBL-TR XML dosyasından okundu">📄 XML</span>';
   if (notu.includes('Gömülü UBL XML')) html += '<span class="badge badge-src" title="Alanlar PDF\'e gömülü resmi UBL-TR XML\'den okundu">📄 XML</span>';
   if (/\bQR\b/.test(notu)) html += '<span class="badge badge-src" title="Başlık alanları GİB karekodu ile doğrulandı">▣ QR</span>';
   if (notu.includes('Fotoğraftan yapay zeka')) html += '<span class="badge badge-ai" title="Fotoğraf yapay zeka ile okundu; kağıtla karşılaştırın">🤖 Fotoğraf</span>';
@@ -557,7 +560,7 @@ function renderBelgeler({ total, data }, page) {
             <td>${hucre(d.alici_unvan)}</td>
             <td class="num">${tutarMetni(d.odenecek_tutar, d)}</td>
             <td>
-              ${durumRozeti(d.parse_durumu)}
+              ${belgeRozeti(d)}
               ${d.parse_notu && d.parse_notu.includes('Yapay Zeka') ? '<span class="badge badge-ai" title="Yapay Zeka (LLM) ile özel üretilmiş parser kullanıldı">🤖 AI Parser</span>' : ''}${kaynakRozetleri(d.parse_notu)}
             </td>
           </tr>`).join('')}
@@ -675,12 +678,12 @@ $('btn-kalem-ara').addEventListener('click', () => loadKalemArama(0));
 $('kalem-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadKalemArama(0); });
 
 const TOPLAM_ADI = {
-  ALIS: 'Alış', ALIS_IADE: 'Alıştan iade', SATIS: 'Satış', SATIS_IADE: 'Satıştan iade', FATURA: 'Fatura', IADE: 'İade', FIS: 'Fiş', IRSALIYE: 'İrsaliye',
+  ALIS: 'Alış', ALIS_IADE: 'Alıştan iade', SATIS: 'Satış', SATIS_IADE: 'Satıştan iade', FATURA: 'Fatura', IADE: 'İade', FIS: 'Fiş', IRSALIYE: 'İrsaliye', IPTAL: 'İptal belge',
 };
 /** Alış, satış, iade ve döviz toplamları karıştırılmadan ayrı yazılır (KDV hariç). */
 function kalemToplamlari(toplamlar) {
-  return toplamlar.map((t) => (t.tur === 'IRSALIYE'
-    ? `İrsaliye: ${t.adet.toLocaleString('tr-TR')} kalem (toplama girmez)`
+  return toplamlar.map((t) => (t.tutar === null
+    ? `${TOPLAM_ADI[t.tur]}: ${t.adet.toLocaleString('tr-TR')} kalem (toplama girmez)`
     : `${TOPLAM_ADI[t.tur]}: <b>${fmtPara(t.tutar)} ${esc(paraBirimi(t))}</b>`)).join(' · ');
 }
 
@@ -718,7 +721,7 @@ async function loadKalemArama(page = 0) {
             const iskontoStr = i.iskonto_tutari ? fmtPara(i.iskonto_tutari) : '-';
             return `
               <tr data-id="${i.document_id}">
-                <td>${belgeLinki(i.document_id, i.belge_no)}${i.belge_tipi === 'IRSALIYE' ? ' <small>irsaliye</small>' : i.belge_tipi === 'FIS' ? ' <small>fiş</small>' : ''}</td>
+                <td>${belgeLinki(i.document_id, i.belge_no)}${i.belge_tipi === 'IRSALIYE' ? ' <small>irsaliye</small>' : i.belge_tipi === 'FIS' ? ' <small>fiş</small>' : ''}${i.iptal ? ' <small>iptal</small>' : ''}</td>
                 <td class="tarih">${fmtTarih(i.duzenleme_tarihi)}</td>
                 <td>${hucre(i.satici_unvan)}</td>
                 <td>${hucre(i.aciklama)}</td>
@@ -867,7 +870,7 @@ async function loadTaraflar(page = 0) {
       ${listeUstu('taraflar', '/api/taraflar', `${json.total.toLocaleString('tr-TR')} taraf.`)}
       <table>
         <thead>
-          <tr>${sutun('taraflar', 'unvan', 'Unvan')}${sutun('taraflar', 'vkn', 'VKN/TCKN')}${sutun('taraflar', 'vergi_dairesi', 'Vergi Dairesi')}<th>E-Posta</th><th>Telefon</th>${sutun('taraflar', 'belge', 'Belge', { num: true })}${editMode ? '<th>İşlem</th>' : ''}</tr>
+          <tr><th class="secim-sutunu"><span class="gizli-metin">Seç</span></th>${sutun('taraflar', 'unvan', 'Unvan')}${sutun('taraflar', 'vkn', 'VKN/TCKN')}${sutun('taraflar', 'vergi_dairesi', 'Vergi Dairesi')}<th>E-Posta</th><th>Telefon</th>${sutun('taraflar', 'belge', 'Belge', { num: true })}${editMode ? '<th>İşlem</th>' : ''}</tr>
         </thead>
         <tbody>
           ${json.data.map((t) => tarafSatiri(t)).join('')}
@@ -885,6 +888,7 @@ async function loadTaraflar(page = 0) {
 function tarafSatiri(t) {
   return `
     <tr data-taraf-id="${t.id}" class="no-click">
+      <td><input type="checkbox" data-taraf-sec ${seciliTaraflar.has(t.id) ? 'checked' : ''} aria-label="${esc(t.unvan)} birleştirmek için seç" /></td>
       <td>${hucre(t.unvan)}</td>
       <td>${hucre(t.vkn_tckn)}</td>
       <td>${hucre(t.vergi_dairesi)}</td>
@@ -900,6 +904,7 @@ function tarafDuzenleSatiri(t) {
     `<input type="text" data-f="${f}" value="${v == null ? '' : esc(String(v))}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" style="width:${w}px" />`;
   return `
     <tr data-taraf-id="${t.id}" class="edit-row no-click">
+      <td></td>
       <td>${inp('unvan', t.unvan, 'Unvan (zorunlu)', 220)}</td>
       <td>${inp('vkn_tckn', t.vkn_tckn, 'VKN/TCKN', 110)}</td>
       <td>${inp('vergi_dairesi', t.vergi_dairesi, 'Vergi dairesi', 140)}</td>
@@ -946,6 +951,69 @@ $('taraf-sonuc').addEventListener('click', async (e) => {
   }
 });
 
+// --- Aynı firmanın kayıtlarını birleştirme ---
+
+const seciliTaraflar = new Map();      // id → taraf; sayfa ve arama değişince korunur
+const tarafBelgeSayisi = (t) => (t.satici_belge_sayisi || 0) + (t.alici_belge_sayisi || 0);
+
+$('taraf-sonuc').addEventListener('change', (e) => {
+  if (!e.target.matches('[data-taraf-sec]')) return;
+  const t = tarafCache.get(Number(e.target.closest('tr').dataset.tarafId));
+  if (e.target.checked) seciliTaraflar.set(t.id, t); else seciliTaraflar.delete(t.id);
+  tarafBirlestirmeCubugu();
+});
+
+function tarafBirlestirmeCubugu() {
+  const el = $('taraf-birlestir');
+  const n = seciliTaraflar.size;
+  if (!n) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="secim-cubugu"><span>${n} kayıt seçildi${n < 2 ? '. Birleştirmek için aynı firmanın diğer kaydını da seçin; aramanız seçimi bozmaz.' : ''}</span>
+    <button type="button" data-is="birlestir" ${n < 2 ? 'disabled' : ''}>Aynı Firma Olarak Birleştir</button><button type="button" class="btn-gri" data-is="temizle">Seçimi Kaldır</button></div>`;
+}
+
+function tarafSeciminiTemizle() {
+  seciliTaraflar.clear();
+  tarafBirlestirmeCubugu();
+  document.querySelectorAll('[data-taraf-sec]').forEach((c) => { c.checked = false; });
+}
+
+function tarafBirlestirmeFormu() {
+  // VKN'li ve belgesi çok olan kayıt önerilir
+  const l = [...seciliTaraflar.values()].sort((a, b) => Boolean(b.vkn_tckn) - Boolean(a.vkn_tckn) || tarafBelgeSayisi(b) - tarafBelgeSayisi(a));
+  const farkliVkn = new Set(l.map((t) => t.vkn_tckn).filter(Boolean)).size > 1;
+  $('taraf-birlestir').innerHTML = `<form class="ayar-formu">
+    <h2>Hangi kayıt kalsın?</h2>
+    ${farkliVkn ? '<p class="edit-uyari">Seçilen kayıtların VKN’leri farklı. Ayrı şirketler olabilirler; yalnız biri yanlış okunduysa birleştirin.</p>' : ''}
+    <ul class="uye-listesi">${l.map((t, i) => `<li><label><input type="radio" name="hedef" value="${t.id}" ${i ? '' : 'checked'} /> <b>${esc(t.unvan)}</b> ${t.vkn_tckn ? esc(t.vkn_tckn) : 'VKN yok'}, ${tarafBelgeSayisi(t).toLocaleString('tr-TR')} belge</label></li>`).join('')}</ul>
+    <p class="info">Diğer kayıtların belgeleri ve ödemeleri kalan kayda taşınır, sonra silinirler. Geri alınamaz.</p>
+    <div class="form-satiri"><button type="submit">Birleştir</button><button type="button" class="btn-gri" data-is="vazgec">Vazgeç</button></div>
+  </form>`;
+  $('taraf-birlestir').querySelector('input').focus();
+}
+
+$('taraf-birlestir').addEventListener('click', (e) => {
+  const is = e.target.dataset.is;
+  if (is === 'birlestir') tarafBirlestirmeFormu();
+  else if (is === 'temizle') tarafSeciminiTemizle();
+  else if (is === 'vazgec') tarafBirlestirmeCubugu();
+});
+$('taraf-birlestir').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (tarafKirliMi() && !confirm(KAYDEDILMEMIS)) return;
+  const hedef_id = Number(new FormData(e.target).get('hedef'));
+  const dugme = e.target.querySelector('[type=submit]');
+  dugme.disabled = true;
+  try {
+    const t = await api('/api/taraflar/birlestir', { method: 'POST', body: { hedef_id, kaynak_idler: [...seciliTaraflar.keys()].filter((id) => id !== hedef_id) } });
+    toast(`Kayıtlar “${t.unvan}” altında birleştirildi.`);
+    tarafSeciminiTemizle();
+    loadTaraflar(0);
+  } catch (err) {
+    dugme.disabled = false;
+    toast(err.message, true);
+  }
+});
+
 // --- Belge Yükle sekmesi ----------------------------------------------------
 
 async function loadLlmDurum() {
@@ -988,15 +1056,15 @@ window.addEventListener('drop', (e) => {
 let yukleDevam = false;
 
 async function yukleDosyalar(files) {
-  const pdfler = files.filter((f) => /\.(?:pdf|jpe?g|png|webp)$/i.test(f.name) || /^(?:application\/pdf|image\/(?:jpeg|png|webp))$/.test(f.type));
+  const pdfler = files.filter((f) => /\.(?:pdf|xml|zip|jpe?g|png|webp)$/i.test(f.name) || /^(?:application\/pdf|image\/(?:jpeg|png|webp))$/.test(f.type));
   const atlanan = files.length - pdfler.length;
-  if (!pdfler.length) { toast('PDF ya da fotoğraf (JPG, PNG) seçilmedi.', true); return; }
+  if (!pdfler.length) { toast('PDF, XML, zip ya da fotoğraf (JPG, PNG) seçilmedi.', true); return; }
   if (yukleDevam) { toast('Önceki yükleme hâlâ sürüyor, bekleyin.', true); return; }
   yukleDevam = true;
 
   const el = $('yukle-sonuc');
   el.innerHTML = `
-    ${atlanan ? `<p class="info">${atlanan} dosya atlandı: yalnız PDF, JPG, PNG ve WebP okunur.</p>` : ''}
+    ${atlanan ? `<p class="info">${atlanan} dosya atlandı: yalnız PDF, XML, zip, JPG, PNG ve WebP okunur.</p>` : ''}
     <table>
       <thead><tr><th>Dosya</th><th>Sonuç</th><th>Belge No</th><th class="num">Kalem</th><th>Not</th></tr></thead>
       <tbody id="yukle-tbody"></tbody>
@@ -1012,7 +1080,7 @@ async function yukleDosyalar(files) {
   yuklemeBitti(pdfler.length, sonuclar);
 }
 
-/** Dosya ve belge sayısı ayrı söylenir: bir PDF'te birden çok fatura olabilir. */
+/** Dosya ve belge sayısı ayrı söylenir: bir PDF'te ya da zip'te birden çok fatura olabilir. */
 function yuklemeBitti(dosyaSayisi, durumlar) {
   yukleDevam = false;
   const kayitli = durumlar.filter((d) => d === 'BASARILI' || d === 'SUPHELI').length;
@@ -1035,7 +1103,7 @@ async function dosyaYukle(f, tr, uzerineYaz = false) {
   try {
     const res = await fetch('/api/upload?filename=' + encodeURIComponent(f.name) + (uzerineYaz ? '&uzerine_yaz=1' : ''), {
       method: 'POST',
-      headers: { 'Content-Type': f.type.startsWith('image/') ? f.type : 'application/pdf' },
+      headers: { 'Content-Type': f.type.startsWith('image/') ? f.type : 'application/octet-stream' },
       body: f,
     });
     const json = await res.json().catch(() => ({}));
@@ -1050,7 +1118,7 @@ async function dosyaYukle(f, tr, uzerineYaz = false) {
       const isAi = belge.is_dynamic_parser || (belge.mesaj && belge.mesaj.includes('Yapay Zeka'));
       const aiBadge = isAi ? '<span class="badge badge-ai" title="Yapay Zeka (LLM) tarafından özel parser yazıldı">🤖 AI Parser</span>' : '';
       const badge = durumRozeti(belge.durum, belge.skor != null ? `Güven skoru: ${belge.skor}/100` : '') + aiBadge + kaynakRozetleri(belge.mesaj);
-      const dosyaAdMetni = belgeler.length > 1 ? `${f.name} (#${idx + 1})` : f.name;
+      const dosyaAdMetni = json.atlanan_dosya != null ? `${f.name} › ${belge.dosya}` : belgeler.length > 1 ? `${f.name} (#${idx + 1})` : f.name;
       satir.innerHTML = `
         <td>${esc(dosyaAdMetni)}</td>
         <td>${badge}</td>
@@ -1258,8 +1326,10 @@ function aracCubugu(d) {
       <span class="bosluk"></span>
       ${d.pdf_var
     ? `<button type="button" class="btn-sade" data-action="pdf-goster" aria-pressed="${pdfAcikMi()}">${pdfDugmesi(d)}</button>`
-    : '<span class="info-kucuk">Kaynak dosya diskte bulunamadı</span>'}
-      ${d.parse_durumu === 'SUPHELI' ? '<button type="button" class="btn-yesil" data-action="onayla" title="Kaynak belgeyle karşılaştırdıysanız ve değerler doğruysa durumu Başarılı yapar">Belge Doğru, Onayla</button>' : ''}
+    : d.kaynak_xml
+      ? `<a class="belge-link" href="/api/documents/${d.id}/pdf" title="Bu belge XML dosyasından okundu. PDF’ini de yüklerseniz burada görüntülenir.">XML’i indir</a>`
+      : '<span class="info-kucuk">Kaynak dosya diskte bulunamadı</span>'}
+      ${d.parse_durumu === 'SUPHELI' && !d.iptal ? '<button type="button" class="btn-yesil" data-action="onayla" title="Kaynak belgeyle karşılaştırdıysanız ve değerler doğruysa durumu Başarılı yapar">Belge Doğru, Onayla</button>' : ''}
       ${editMode ? '' : '<button type="button" data-action="duzenle" title="Düzenleme modunu açar">Düzenle</button>'}
     </div>`;
 }
@@ -1356,7 +1426,7 @@ function renderDetail(d) {
 
   return `
     <h2 class="modal-baslik" id="modal-baslik">${esc(etiket(d.belge_tipi))} — ${esc(d.belge_no || d.ettn || '#' + d.id)}
-      ${durumRozeti(d.parse_durumu)}
+      ${belgeRozeti(d)}
       ${isAiParsed ? '<span class="badge badge-ai" title="Yapay Zeka (LLM) ile özel üretilmiş parser kullanıldı">🤖 AI Parser</span>' : ''}${kaynakRozetleri(d.parse_notu)}
     </h2>
     ${isAiParsed ? (d.parse_notu.includes('doğrudan çıkarım')
@@ -1478,7 +1548,7 @@ function renderDetailEdit(d) {
 
   return `
     <h2 class="modal-baslik" id="modal-baslik">${esc(etiket(d.belge_tipi))} ${esc(d.belge_no || '#' + d.id)} düzenleniyor
-      ${durumRozeti(d.parse_durumu)}
+      ${belgeRozeti(d)}
     </h2>
 
     ${d.parse_notu && d.parse_durumu !== 'BASARILI' ? `<div class="edit-sorun"><b>Kontrol edilecek:</b> ${esc(notMetni(d.parse_notu))}</div>` : ''}
@@ -1532,6 +1602,7 @@ function renderDetailEdit(d) {
       ${gezinme ? '<button type="button" class="btn-yesil" data-action="kaydet-sonraki" title="Ctrl+Enter. Kaydeder ve doğrular; tutarlar tutuyorsa listedeki sonraki belgeyi açar.">Kaydet, Doğrula, Sonrakine Geç</button>' : ''}
       <button type="button" data-action="revalidate" title="Varsa değişiklikleri kaydeder; kalem toplamlarını başlıktaki tutarlarla karşılaştırıp okuma durumunu günceller">✓ Yeniden Doğrula</button>
       <span id="kayit-durumu" role="status"></span>
+      <button type="button" class="btn-gri" data-action="iptal" title="İptal edilen belge arşivde kalır ama KDV, cari, fiyat ve irsaliye takibine girmez">${d.iptal ? 'İptali Geri Al' : 'İptal Edildi Olarak İşaretle'}</button>
       <button type="button" class="btn-kirmizi" data-action="belge-sil">Belgeyi Sil</button>
     </div>
 
@@ -1759,6 +1830,14 @@ $('modal-icerik').addEventListener('click', async (e) => {
       toast('Belge onaylandı.');
       refreshArkaplan();
       if (aktifTab === 'gozden-gecir' && await belgeyeGec(1)) return;
+      await openDetail(docId);
+
+    } else if (action === 'iptal') {
+      if (await degisiklikleriKaydet() === 'durdu') return;
+      const iptal = !currentDoc.iptal;
+      await api(`/api/documents/${docId}/iptal`, { method: 'PUT', body: { iptal } });
+      toast(iptal ? 'Belge iptal edildi olarak işaretlendi; hesaplara girmeyecek.' : 'İptal işareti kaldırıldı.');
+      refreshArkaplan();
       await openDetail(docId);
 
     } else if (action === 'belge-sil') {

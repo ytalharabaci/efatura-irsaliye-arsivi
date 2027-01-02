@@ -29,7 +29,7 @@ okutulur (bkz. [Fiş ve slip fotoğrafları](#fiş-ve-slip-fotoğrafları)).
 - Kalem toplamlarının fatura geneliyle tutarlılık kontrolü (otomatik doğrulama)
 - Toplu (batch) PDF işleme — bir klasördeki yüzlerce belgeyi tek seferde içe aktarma
 - Panelden yükleme: **Belge Yükle** sekmesine sürükle-bırak ile tek/çoklu
-  belge yüklenir, aynı parse hattından geçip sonucu (başarılı/şüpheli/hatalı/
+  PDF, XML, zip ya da fotoğraf yüklenir, aynı parse hattından geçip sonucu (başarılı/şüpheli/hatalı/
   tanınmayan) anında gösterilir; dosyalar `data/uploads/` altında saklanır
 - SQLite veritabanı, sorgulanabilir yapı (belge no, tarih, satıcı/alıcı, ürün/hizmet
   açıklaması bazlı arama; Türkçe harf duyarsız — "güvenlik" araması "GÜVENLİK"i bulur)
@@ -63,6 +63,9 @@ okutulur (bkz. [Fiş ve slip fotoğrafları](#fiş-ve-slip-fotoğrafları)).
   tevkifat ve iadeler ayrı
 - **Fiş ve slip fotoğrafı**: yazar kasa fişi, e-Arşiv ve kart slibi fotoğrafını yapay zeka
   okur; tutarlar yerelde denetlenir
+- **İptal işareti**: satıcının iptal ettiği fatura arşivde kalır, hiçbir hesaba girmez
+- **Firma birleştirme** (**Taraflar** sekmesi): iki kez açılmış firmanın belgeleri ve ödemeleri
+  tek kayıtta toplanır
 - **Cari takip** (**Cari** sekmesi): firma bazında borç/alacak, vadesi geçen tutar,
   ödeme ve tahsilat girişi, dönem dökümü
 - **İrsaliye takibi** (**İrsaliyeler** sekmesi): faturası henüz görünmeyen irsaliyeler,
@@ -145,7 +148,7 @@ npm install
 # Tek PDF içe aktar
 npm run aktar -- --file fatura.pdf
 
-# Klasördeki tüm PDF'leri içe aktar
+# Klasördeki tüm PDF ve XML'leri, "Fişler" klasöründeki fotoğrafları içe aktar
 npm run aktar -- --dir ./belgeler
 
 # Önce denemek istersen (DB'ye yazmadan)
@@ -154,6 +157,21 @@ npm run aktar -- --dir ./belgeler --dry-run
 # Web arayüzünü başlat → http://localhost:8888
 npm start
 ```
+
+### XML ve zip
+
+GİB portalından ya da entegratörden inen **XML** en doğru kaynaktır: alanlar tahminsiz okunur.
+Zip'i açmadan **Belge Yükle** sekmesine bırakabilirsiniz; içindeki PDF ve XML'ler okunur, diğer
+dosyalar atlanır. Komut satırından aktarma zip açmaz.
+
+Aynı faturanın XML'i ve PDF'i tek kayıt olur: bilgiler XML'den, görüntü PDF'ten gelir. Bu durumda
+yalnız PDF saklanır. Resmi belge XML'dir, **indirdiğiniz XML dosyalarını ayrıca saklayın**.
+
+### İptal edilen faturalar
+
+Program iptali GİB'den öğrenemez. Belgeyi **Düzenle** ile açıp **İptal Edildi Olarak İşaretle**
+düğmesine basın: belge KDV, cari, fiyat ve irsaliye takibinden çıkar. İşaret geri alınabilir ve
+aynı dosya yeniden yüklense de kalır.
 
 ## Ayrıştırma hattı
 
@@ -217,7 +235,11 @@ Bu ekranlar için bir kez firmanızın VKN'sini girin (panelde **Firma Ayarları
 ### Fiş ve slip fotoğrafları
 
 **Belge Yükle** sekmesine JPG, PNG ya da WebP bırakın. Görüntü okuyabilen bir model gerekir;
-varsayılan Gemini modelleri okur. Taranmış PDF ve komut satırından toplu aktarma bu yolu kullanmaz.
+varsayılan Gemini modelleri okur. Taranmış PDF ve zip içindeki fotoğraflar bu yolu kullanmaz.
+
+Klasörden aktarmada yalnız adı **Fişler** (ya da Fiş, Slip, Slipler) olan klasördeki fotoğraflar
+okunur; başka klasördeki fotoğraf yapay zekaya gönderilmez. Her fotoğraf bir kez gönderilir,
+yapay zeka yanıt vermezse sonraki aktarmada yeniden denenir.
 
 - **Fiş**: satırlar KDV'den arındırılır ve KDV özetinde alışa eklenir. Cariye girmez (peşin ödenmiştir).
   Her fişin KDV'si indirilemez; mali müşavirinize danışın.
@@ -308,6 +330,8 @@ netsh advfirewall firewall add rule name="EFaturaArsivi" dir=in action=allow pro
 
 ### 3. OneDrive yedeği
 
+Kurulum sihirbazı günlük yedeği sorar; aşağıdakiler elle kurmak ya da değiştirmek içindir.
+
 Canlı `data/arsiv.sqlite` dosyasını doğrudan OneDrive klasörüne koymayın:
 WAL modunda verinin bir kısmı `-wal` dosyasındadır, OneDrive yazma sırasında
 senkronlarsa yedek bozuk olur ve dosya kilitleri "database is locked"
@@ -321,6 +345,7 @@ senkronlar:
 npm run gorev:yedek-kur
 
 # Farklı saat: $env:BACKUP_TIME='23:30'; npm run gorev:yedek-kur
+# Farklı klasör: .env dosyasına BACKUP_DIR='E:\Yedek' yazın
 # Elle yedek almak için: npm run yedek
 # Görevi kaldır: npm run gorev:yedek-kaldir
 ```

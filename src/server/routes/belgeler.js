@@ -7,7 +7,7 @@ const { clampInt, likeContains, siralamaSql } = require('../sorguYardimci');
 const { xlsxGonder } = require('../xlsx');
 
 const BELGE_TIPLERI = new Set(['FATURA', 'IRSALIYE', 'FIS', 'SLIP']);
-const PARSE_DURUMLARI = new Set(['BASARILI', 'SUPHELI', 'HATALI']);
+const PARSE_DURUMLARI = new Set(['BASARILI', 'SUPHELI', 'HATALI', 'IPTAL']);
 const ISO_TARIH_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const SIRALAMA = {
@@ -60,7 +60,8 @@ function belgeleriGetir({ limit = -1, offset = 0, ...sorgu }) {
   }
   const durumlar = String(parse_durumu || '').toUpperCase().split(',').filter((s) => PARSE_DURUMLARI.has(s));
   if (durumlar.length) {
-    conditions.push(`d.parse_durumu IN (${durumlar.map(() => '?').join(', ')})`); positional.push(...durumlar);
+    // İptal edilen belge okuma durumu ne olursa olsun yalnız "İptal" süzgecinde çıkar.
+    conditions.push(`CASE WHEN d.iptal = 1 THEN 'IPTAL' ELSE d.parse_durumu END IN (${durumlar.map(() => '?').join(', ')})`); positional.push(...durumlar);
   }
 
   const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
@@ -77,7 +78,7 @@ function belgeleriGetir({ limit = -1, offset = 0, ...sorgu }) {
             a.unvan as alici_unvan, a.vkn_tckn as alici_vkn_tckn,
             d.mal_hizmet_toplam_tutari, d.toplam_iskonto, d.kdv_matrahi, d.hesaplanan_kdv_toplam, d.vergiler_dahil_toplam_tutar, d.odenecek_tutar,
             d.para_birimi, d.doviz_kuru, d.diger_vergiler, d.tevkifat_tutari, d.stopaj_tutari, d.vade_tarihi, d.irsaliye_nolari,
-            d.parse_durumu, d.parse_notu, d.kaynak_dosya, d.olusturma_tarihi
+            d.parse_durumu, d.iptal, d.parse_notu, d.kaynak_dosya, d.olusturma_tarihi
      ${joins} ${where}
      ${siralamaSql(sorgu, SIRALAMA, 'd.duzenleme_tarihi DESC, d.id DESC', 'd.duzenleme_tarihi DESC, d.id DESC')}
      LIMIT ? OFFSET ?`
@@ -124,7 +125,7 @@ router.get('/disa-aktar.xlsx', (req, res) => {
     { baslik: 'Stopaj', tip: 'para', deger: (d) => d.stopaj_tutari },
     { baslik: 'Vade', tip: 'tarih', genislik: 12, deger: (d) => d.vade_tarihi },
     { baslik: 'İrsaliye No', genislik: 20, deger: (d) => d.irsaliye_nolari },
-    { baslik: 'Durum', genislik: 10, deger: (d) => DURUM_ADI[d.parse_durumu] },
+    { baslik: 'Durum', genislik: 10, deger: (d) => (d.iptal ? 'İptal' : DURUM_ADI[d.parse_durumu]) },
     { baslik: 'Okuma Notu', genislik: 50, deger: (d) => d.parse_notu },
     { baslik: 'ETTN', genislik: 38, deger: (d) => d.ettn },
   ], belgeleriGetir(sorgu).data);

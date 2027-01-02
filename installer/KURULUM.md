@@ -15,7 +15,8 @@ kurmanız gerekmez.
 1. Bu zip'i kalıcı bir klasöre çıkarın (ör. `C:\EFaturaArsivi`).
    *Servis kuracaksanız klasörü sonradan taşımayın.*
 2. **`KUR.bat`** dosyasına çift tıklayın.
-3. Sihirbaz ön koşulları denetler, **yapay zeka API anahtarını** (Google Gemini önerilir) sorar ve ardından çalıştırma seçeneği sunar:
+3. Sihirbaz ön koşulları denetler, **yapay zeka API anahtarını** (Google Gemini önerilir) ve
+   **günlük yedeği** (OneDrive yoksa klasörünü de) sorar, ardından çalıştırma seçeneği sunar:
    - **Normal kullanım**: programı açar ve paneli tarayıcıda gösterir. Sonraki
      açılışlarda **`BASLAT.bat`** dosyasına çift tıklayın (masaüstüne kısayolunu
      koyabilirsiniz). Açılan siyah pencereyi kapatınca program da kapanır.
@@ -28,14 +29,16 @@ kurmanız gerekmez.
 ## İlk kullanım
 
 ```powershell
-# Klasördeki tüm PDF'leri içe aktar
+# Klasördeki tüm PDF ve XML'leri içe aktar
 npm run aktar -- --dir "D:\belgeler"
 
 # Önce denemek için (veritabanına yazmadan)
 npm run aktar -- --dir "D:\belgeler" --dry-run
 ```
 
-Ya da panel üzerinden: **Belge Yükle** sekmesine PDF’leri ya da fiş fotoğraflarını sürükleyip bırakın.
+Ya da panel üzerinden: **Belge Yükle** sekmesine XML, PDF, toplu indirilmiş zip ya da fiş fotoğraflarını
+sürükleyip bırakın. Fiş fotoğrafları klasörden de alınabilir: `belgeler\Fişler` gibi adı **Fişler** olan
+bir klasöre koyun.
 
 KDV, Cari ve Fiyat Takibi ekranlarında alış ile satışın ayrılması için **KDV**
 sekmesinde firmanızın VKN'sini bir kez girin.
@@ -43,7 +46,7 @@ sekmesinde firmanızın VKN'sini bir kez girin.
 ## Opsiyonel otomasyonlar & Yapay Zeka (Auto-Parser)
 
 ```powershell
-# Her gün 21:00'de OneDrive'a veritabanı ve PDF yedeği
+# Her gün 21:00'de OneDrive'a veritabanı ve PDF yedeği (kurulumda açtıysanız gerekmez)
 npm run gorev:yedek-kur
 
 # Her gün 07:00'de belirlenen klasörü otomatik içe aktar
@@ -57,8 +60,9 @@ npm run servis:kur
 
 Anahtar: <https://aistudio.google.com/apikey> · Kalan kotanız:
 <https://aistudio.google.com/rate-limit>. Ücretsiz katmanda Google, gönderilen
-içeriği ürünlerini geliştirmek için kullanabilir; uygulama bu yüzden yalnızca
-maskelenmiş (uydurma değerli) metin gönderir.
+içeriği ürünlerini geliştirmek için kullanabilir; uygulama bu yüzden faturaların
+yalnızca maskelenmiş (uydurma değerli) metnini gönderir. Fiş fotoğrafları
+maskelenemez, olduğu gibi gönderilir.
 
 ## Güncelleme (yeni sürüme geçiş)
 

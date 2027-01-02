@@ -107,4 +107,4 @@ function xlsxGonder(res, dosyaAdi, sayfaAdi, sutunlar, satirlar) {
   res.send(xlsxOlustur(sayfaAdi, sutunlar, satirlar));
 }
 
-module.exports = { xlsxOlustur, xlsxGonder };
+module.exports = { zip, xlsxOlustur, xlsxGonder };

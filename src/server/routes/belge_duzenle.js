@@ -110,6 +110,17 @@ router.patch('/:id', (req, res) => {
   res.json({ ok: true, guncellenen_alanlar: Object.keys(fields) });
 });
 
+// PUT /api/documents/:id/iptal — { iptal: true|false }. İptal edilen belge
+// arşivde kalır, hesaplara girmez; aynı dosya yeniden gelse de işaret durur.
+router.put('/:id/iptal', (req, res) => {
+  const id = belgeIdAl(req, res);
+  if (id === null) return;
+  if (typeof req.body?.iptal !== 'boolean') return res.status(400).json({ error: 'iptal true ya da false olmalı' });
+  const r = getDb().prepare('UPDATE documents SET iptal = ? WHERE id = ?').run(req.body.iptal ? 1 : 0, id);
+  if (!r.changes) return res.status(404).json({ error: 'Belge bulunamadı' });
+  res.json({ ok: true, iptal: req.body.iptal });
+});
+
 // DELETE /api/documents/:id — belgeyi ve kalemlerini (CASCADE) siler; yüklenmiş
 // PDF'i başka belge kullanmıyorsa silinenler klasörüne taşır.
 router.delete('/:id', (req, res) => {

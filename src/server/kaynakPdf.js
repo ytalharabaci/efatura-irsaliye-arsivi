@@ -8,8 +8,8 @@ const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || path.join(PROJECT_ROOT
 // Silinen belgelerin PDF'i burada 30 gün bekler, sonra kalıcı silinir.
 const SILINEN_DIR = path.join(path.dirname(UPLOAD_DIR), 'silinenler');
 const BEKLEME_GUNU = 30;
-// Fiş fotoğrafları da PDF'ler gibi saklanır, yedeklenir ve silinir.
-const KAYNAK_RE = /\.(?:pdf|jpg|png|webp)$/i;
+// XML'ler ve fiş fotoğrafları da PDF'ler gibi saklanır, yedeklenir ve silinir.
+const KAYNAK_RE = /\.(?:pdf|xml|jpe?g|png|webp)$/i;
 
 /**
  * Belgenin kaynak_dosya değerinden diskteki PDF'i bulur; yoksa null.

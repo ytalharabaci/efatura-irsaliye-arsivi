@@ -70,7 +70,8 @@ Write-Host "  Taninmayan e-Fatura/e-Irsaliye PDF sablonlarinda otomatik parser u
 Write-Host "  bir yapay zeka API anahtari tanimlayabilirsiniz. Google AI Studio (Gemini)"
 Write-Host "  ucretsiz katman sunar: https://aistudio.google.com/apikey"
 Write-Host "  Not: ucretsiz katmanda Google, gonderilen icerigi urunlerini gelistirmek icin"
-Write-Host "  kullanabilir. Bu uygulama yalnizca maskelenmis (uydurma degerli) metin gonderir."
+Write-Host "  kullanabilir. Faturalardan yalnizca maskelenmis (uydurma degerli) metin gider;"
+Write-Host "  fis fotograflari ise maskelenemez, oldugu gibi gonderilir."
 $llmKur = Read-Host "Yapay zeka API anahtari tanimlamak ister misiniz? (E/h)"
 
 if ($llmKur -ne 'h' -and $llmKur -ne 'H') {
@@ -124,6 +125,40 @@ if ($llmKur -ne 'h' -and $llmKur -ne 'H') {
         }
     } else {
         Write-Host "[UYARI] API Key bos birakildi; LLM Auto-Parser pasif kalacak." -ForegroundColor Yellow
+    }
+}
+
+# --- 3.6 Günlük yedek ---
+Write-Host ""
+Write-Host "Gunluk yedek:" -ForegroundColor Cyan
+Write-Host "  Veritabani ve belgeler her gun 21:00'de baska bir klasore kopyalanir (son 14 gun tutulur)."
+$envDosya = Join-Path $root '.env'
+$yedekYeri = $null
+if (Test-Path $envDosya) {
+    $satir = Get-Content $envDosya -Encoding UTF8 | Where-Object { $_ -match '^\s*BACKUP_DIR\s*=' } | Select-Object -Last 1
+    if ($satir) { $yedekYeri = ($satir -split '=', 2)[1].Trim().Trim('"', "'") }
+}
+if (-not $yedekYeri -and $env:OneDrive) { $yedekYeri = Join-Path $env:OneDrive 'EFaturaArsivYedek' }
+if ($yedekYeri) { Write-Host "  Yedek klasoru: $yedekYeri" }
+$yedekKur = Read-Host "Gunluk yedek acilsin mi? (E/h)"
+if ($yedekKur -ne 'h' -and $yedekKur -ne 'H') {
+    if (-not $yedekYeri) {
+        Write-Host "  OneDrive bulunamadi. Yedegin baska bir diskte ya da USB bellekte olmasi onerilir."
+        $yedekYeri = Read-Host "  Yedek klasoru (orn. E:\EFaturaYedek)"
+        if ($yedekYeri) {
+            $satirlar = @()
+            if (Test-Path $envDosya) { $satirlar = @(Get-Content $envDosya -Encoding UTF8) }
+            [IO.File]::WriteAllLines($envDosya, [string[]]($satirlar + "BACKUP_DIR='$yedekYeri'"))
+        }
+    }
+    if ($yedekYeri) {
+        Push-Location $root
+        try { node scripts/yedek-gorevi-kur.js; $yedekSonuc = $LASTEXITCODE } catch { $yedekSonuc = 1 }
+        Pop-Location
+        if ($yedekSonuc -eq 0) { Write-Host "[OK] Gunluk yedek acildi: $yedekYeri" -ForegroundColor Green }
+        else { Write-Host "[UYARI] Yedek gorevi kurulamadi. Sonra deneyin: npm run gorev:yedek-kur" -ForegroundColor Yellow }
+    } else {
+        Write-Host "[UYARI] Klasor verilmedi; yedek acilmadi." -ForegroundColor Yellow
     }
 }
 
@@ -225,4 +260,4 @@ switch ($secim) {
 }
 
 Write-Host ""
-Write-Host "Sonraki adimlar KURULUM.md dosyasinda: PDF ice aktarma, otomatik yedek, otomatik ingest."
+Write-Host "Sonraki adimlar KURULUM.md dosyasinda: toplu ice aktarma, yedek, klasorden otomatik aktarma."
