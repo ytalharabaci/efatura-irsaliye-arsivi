@@ -11,6 +11,10 @@ const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const { resolvePopplerBin } = require('./pdfMetni');
 const { paraKodu } = require('./ekAlanlar');
+const { isoTarih } = require('./donustur');
+
+/** xsd:date saat dilimi taşıyabilir: 2026-05-09+03:00 */
+const tarih = (s) => isoTarih(String(s ?? '').slice(0, 10));
 
 const execFileAsync = promisify(execFile);
 
@@ -176,7 +180,7 @@ function ublToResult(xml) {
     belge_tipi: irsaliye ? 'IRSALIYE' : 'FATURA',
     belge_no: text(doc, 'ID'),
     ettn: text(doc, 'UUID')?.toLowerCase() ?? null,
-    duzenleme_tarihi: text(doc, 'IssueDate'),
+    duzenleme_tarihi: tarih(text(doc, 'IssueDate')),
     duzenleme_zamani: zaman ? zaman.slice(0, 8) : null,
     senaryo: text(doc, 'ProfileID'),
     fatura_tipi: text(doc, irsaliye ? 'DespatchAdviceTypeCode' : 'InvoiceTypeCode'),
@@ -203,7 +207,7 @@ function ublToResult(xml) {
     stopaj_tutari: vergiToplami(doc, (k) => k === '0003' || k === '0011'),
     para_birimi: paraKodu(text(doc, 'DocumentCurrencyCode') || mt?.children.map((c) => c.attrs.currencyID).find(Boolean)),
     doviz_kuru: num(doc, 'PricingExchangeRate', 'CalculationRate'),
-    vade_tarihi: text(doc, 'PaymentMeans', 'PaymentDueDate') || text(doc, 'PaymentTerms', 'PaymentDueDate'),
+    vade_tarihi: tarih(text(doc, 'PaymentMeans', 'PaymentDueDate') || text(doc, 'PaymentTerms', 'PaymentDueDate')),
     irsaliye_nolari: children(doc, 'DespatchDocumentReference').map((r) => text(r, 'ID')).filter(Boolean).join(', ') || null,
     notlar: children(doc, 'Note').map((n) => text(n)).filter(Boolean).join(' ') || null,
   };

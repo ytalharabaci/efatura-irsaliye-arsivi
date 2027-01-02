@@ -10,6 +10,7 @@
 // → DB'ye upsert. Hem CLI (topluAktar) hem web yüklemesi (POST /api/upload)
 // bu modülü kullanır.
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pdfToText, pdfToTextRaw } = require('./pdfMetni');
@@ -30,6 +31,7 @@ const { readPdfQrs, findQrForSegment, mergeQrIntoHeader } = require('./karekod')
 const { readEmbeddedUbl } = require('./gomuluXml');
 const { hesaplaTutarlar } = require('./tutarHesap');
 const { paraKodu } = require('./ekAlanlar');
+const { isoTarih } = require('./donustur');
 
 // Toplu sonuç için durum önceliği: en kötü durum dosyanın durumu olur.
 const DURUM_SIRASI = { BASARILI: 0, KORUNDU: 1, SUPHELI: 2, TANINMAYAN: 3, HATALI: 4 };
@@ -40,6 +42,8 @@ const KAYNAK_ETIKETI = {
   'llm-direct': '🤖 Yapay Zeka doğrudan çıkarım (yerel LLM)',
   foto: '🤖 Fotoğraftan yapay zeka ile okundu',
 };
+
+const ozet = (bayt) => crypto.createHash('sha256').update(bayt).digest('hex');
 
 function envInt(name, def) {
   const n = parseInt(process.env[name], 10);
@@ -167,32 +171,33 @@ async function extractSegment(text, { rawText = null, qr = null, options = {}, l
   return best;
 }
 
+/** Belgenin kaydı panelden elle düzeltilmişse KORUNDU sonucu, değilse null. */
+function korunanSonuc(db, header, options) {
+  const kayit = db && !options.elleDuzeltileniEz ? oncekiKayit(db, header) : null;
+  if (!kayit || !kayit.elle_duzeltildi) return null;
+  return {
+    durum: 'KORUNDU',
+    mesaj: 'Bu belge panelden elle düzeltilmiş; düzeltmeler korundu, kayıt değiştirilmedi.',
+    document_id: kayit.id,
+    belge_no: kayit.belge_no,
+    ettn: kayit.ettn,
+    kalem_sayisi: db.prepare('SELECT COUNT(*) AS n FROM items WHERE document_id = ?').get(kayit.id).n,
+  };
+}
+
 /**
  * Seçilen adayı parse notlarıyla birlikte DB'ye yazar ve belge sonucunu döndürür.
  * Panelden elle düzeltilmiş kayıt, options.elleDuzeltileniEz verilmedikçe
  * ezilmez; sonuç durumu KORUNDU olur.
+ * @param {{ dosya_ozeti?: string|null, dosya_sirasi?: number }} [konum]
  */
-function finalizeSegment(db, aday, kaynak_dosya, options = {}) {
+function finalizeSegment(db, aday, kaynak_dosya, options = {}, konum = {}) {
   const { validation } = aday;
-  const header = { ...aday.result.header };
+  const header = { ...aday.result.header, kaynak_dosya, ...konum };
   const items = aday.result.items;
 
-  const korunan = db && header.ettn && !options.elleDuzeltileniEz
-    ? db.prepare(`SELECT d.id, d.belge_no, (SELECT COUNT(*) FROM items i WHERE i.document_id = d.id) AS kalem_sayisi
-        FROM documents d WHERE d.ettn = ? AND d.elle_duzeltildi = 1`).get(header.ettn)
-    : null;
-  if (korunan) {
-    return {
-      durum: 'KORUNDU',
-      mesaj: 'Bu belge panelden elle düzeltilmiş; düzeltmeler korundu, kayıt değiştirilmedi.',
-      document_id: korunan.id,
-      belge_no: korunan.belge_no,
-      ettn: header.ettn,
-      kalem_sayisi: korunan.kalem_sayisi,
-      extractor: aday.name,
-      kaynak: aday.type,
-    };
-  }
+  const korunan = korunanSonuc(db, header, options);
+  if (korunan) return { ...korunan, extractor: aday.name, kaynak: aday.type };
 
   const parcalar = [];
   if (KAYNAK_ETIKETI[aday.type]) parcalar.push(KAYNAK_ETIKETI[aday.type]);
@@ -204,7 +209,6 @@ function finalizeSegment(db, aday, kaynak_dosya, options = {}) {
 
   header.parse_durumu = validation.durum;
   header.parse_notu = parcalar.length ? parcalar.join('; ') : null;
-  header.kaynak_dosya = kaynak_dosya;
 
   let document_id;
   if (db) document_id = upsertDocument(db, header, items, { tarafiKoru: aday.type === 'foto' });
@@ -228,12 +232,14 @@ function finalizeSegment(db, aday, kaynak_dosya, options = {}) {
  * Tek bir belge segmentini (bir faturanın metni) işler.
  * @returns {Promise<{durum: string, mesaj: string|null, document_id?: number, belge_no?: string|null, ettn?: string|null, kalem_sayisi?: number, extractor?: string}>}
  */
-async function ingestSegment(db, segmentText, kaynak_dosya, rawText, options = {}, qr = null) {
+async function ingestSegment(db, segmentText, kaynak_dosya, rawText, options = {}, qr = null, konum = {}) {
   const aday = await extractSegment(segmentText, { rawText, qr, options });
   if (!aday) {
+    const korunan = korunanSonuc(db, { kaynak_dosya, ...konum }, options);
+    if (korunan) return korunan;
     return { durum: 'TANINMAYAN', mesaj: 'Belge düzeni tanınmadı; alanları panelden elle girebilirsiniz' };
   }
-  return finalizeSegment(db, aday, kaynak_dosya, options);
+  return finalizeSegment(db, aday, kaynak_dosya, options, konum);
 }
 
 /**
@@ -250,14 +256,16 @@ async function ingestSegment(db, segmentText, kaynak_dosya, rawText, options = {
  */
 async function ingestPdf(db, pdfPath, kaynak_dosya, options = {}) {
   const belgeler = [];
+  let dosya_ozeti = null;
+  try { dosya_ozeti = ozet(fs.readFileSync(pdfPath)); } catch { /* okunamayan dosyanın hatasını pdfToText bildirir */ }
 
   // 1. Gömülü UBL XML: varsa metin ayrıştırmaya gerek yok.
   const xmlBelgeleri = options.embeddedXml === false ? [] : await readEmbeddedUbl(pdfPath);
   if (xmlBelgeleri.length) {
-    for (const { result: ham } of xmlBelgeleri) {
+    for (const [dosya_sirasi, { result: ham }] of xmlBelgeleri.entries()) {
       const result = hesaplaTutarlar(ham, { matrahKesin: ham.header.kdv_matrahi != null });
       const validation = validateDocument(result.header, result.items);
-      belgeler.push(finalizeSegment(db, { name: 'embeddedUbl', type: 'xml', result, validation }, kaynak_dosya, options));
+      belgeler.push(finalizeSegment(db, { name: 'embeddedUbl', type: 'xml', result, validation }, kaynak_dosya, options, { dosya_ozeti, dosya_sirasi }));
     }
     return aggregate(belgeler);
   }
@@ -266,7 +274,7 @@ async function ingestPdf(db, pdfPath, kaynak_dosya, options = {}) {
   try {
     text = await pdfToText(pdfPath);
   } catch (err) {
-    const document_id = db ? saveError(db, kaynak_dosya, err.message) : undefined;
+    const document_id = db ? saveError(db, kaynak_dosya, err.message, { dosya_ozeti }) : undefined;
     return { durum: 'HATALI', mesaj: err.message, document_id, belge_sayisi: 0, belgeler: [] };
   }
 
@@ -279,15 +287,15 @@ async function ingestPdf(db, pdfPath, kaynak_dosya, options = {}) {
   // Taranmış (resim) PDF: okunacak metin yok, hiçbir şablon sonuç veremez.
   if (text.replace(/\s/g, '').length < 30) {
     const mesaj = 'PDF metin içermiyor (taranmış görüntü). Satıcıdan orijinal e-Fatura PDF\'ini isteyin ya da belgeyi panelden elle girin.';
-    const document_id = db ? saveError(db, kaynak_dosya, mesaj) : undefined;
+    const document_id = db ? saveError(db, kaynak_dosya, mesaj, { dosya_ozeti }) : undefined;
     return { durum: 'HATALI', mesaj, document_id, belge_sayisi: 0, belgeler: [] };
   }
 
   const segments = splitIntoDocuments(text);
   const qrs = options.qr === false ? [] : await readPdfQrs(pdfPath, { maxPages: Math.min(50, (text.match(/\f/g) || []).length + 1) });
-  for (const seg of segments) {
+  for (const [dosya_sirasi, seg] of segments.entries()) {
     const qr = findQrForSegment(qrs, seg, segments.length === 1);
-    const bResult = await ingestSegment(db, seg, kaynak_dosya, rawText, options, qr);
+    const bResult = await ingestSegment(db, seg, kaynak_dosya, rawText, options, qr, { dosya_ozeti, dosya_sirasi });
     belgeler.push(bResult);
   }
 
@@ -295,7 +303,7 @@ async function ingestPdf(db, pdfPath, kaynak_dosya, options = {}) {
   const taninmayan = belgeler.filter((b) => b.durum === 'TANINMAYAN');
   if (db && taninmayan.length) {
     const document_id = saveError(db, kaynak_dosya, taninmayan.length > 1
-      ? `${taninmayan.length} belge tanınmadı` : taninmayan[0].mesaj);
+      ? `${taninmayan.length} belge tanınmadı` : taninmayan[0].mesaj, { dosya_ozeti, dosya_sirasi: belgeler.indexOf(taninmayan[0]) });
     for (const b of taninmayan) b.document_id = document_id;
   }
 
@@ -307,9 +315,11 @@ async function ingestPdf(db, pdfPath, kaynak_dosya, options = {}) {
  * Okunamayan fotoğraf HATALI kaydolur; panelden elle doldurulabilir.
  */
 async function ingestFotograf(db, resimYolu, kaynak_dosya, options = {}) {
-  const { ham, error } = await fotografiOku(fs.readFileSync(resimYolu), options);
+  const resim = fs.readFileSync(resimYolu);
+  const dosya_ozeti = ozet(resim);
+  const { ham, error } = await fotografiOku(resim, options);
   if (error) {
-    const document_id = db ? saveError(db, kaynak_dosya, error, 'FIS') : undefined;
+    const document_id = db ? saveError(db, kaynak_dosya, error, { dosya_ozeti, tip: 'FIS' }) : undefined;
     return { durum: 'HATALI', mesaj: error, document_id, belge_sayisi: 0, belgeler: [] };
   }
   const { header, items, sorunlar } = fistenBelge(ham);
@@ -331,7 +341,7 @@ async function ingestFotograf(db, resimYolu, kaynak_dosya, options = {}) {
     if (validation.durum === 'BASARILI') validation.durum = 'SUPHELI';
     validation.skor = Math.max(0, validation.skor - 10 * sorunlar.length);
   }
-  return aggregate([finalizeSegment(db, { name: 'fotograf', type: 'foto', result: { header, items }, validation }, kaynak_dosya, options)]);
+  return aggregate([finalizeSegment(db, { name: 'fotograf', type: 'foto', result: { header, items }, validation }, kaynak_dosya, options, { dosya_ozeti, dosya_sirasi: 0 })]);
 }
 
 function aggregate(belgeler) {
@@ -419,38 +429,81 @@ function findOrCreateTaraf(db, fields, { elle = false, koru = false } = {}) {
   return Number(result.lastInsertRowid);
 }
 
-/** @returns {number} eklenen belgenin id'si */
+/**
+ * Aynı belgenin arşivdeki kaydı: önce ETTN, sonra aynı dosyadaki aynı sıra
+ * (ETTN okunamamış ya da panelden düzeltilmişse). Dosya özeti olmayan eski
+ * kayıtlarda dosya yolu ile belge no birlikte aranır.
+ */
+function oncekiKayit(db, { ettn = null, belge_no = null, kaynak_dosya = null, dosya_ozeti = null, dosya_sirasi = 0 }) {
+  const bul = (kosul, ...p) => db.prepare(`SELECT id, belge_no, ettn, satici_id, alici_id, fatura_no, olusturma_tarihi, elle_duzeltildi
+    FROM documents WHERE ${kosul} ORDER BY elle_duzeltildi DESC, id LIMIT 1`).get(...p);
+  return (ettn && bul('ettn = ?', ettn))
+    || (dosya_ozeti && bul('dosya_ozeti = ? AND dosya_sirasi = ? AND (ettn IS NULL OR ? IS NULL OR elle_duzeltildi = 1)', dosya_ozeti, dosya_sirasi, ettn))
+    || (belge_no && bul('dosya_ozeti IS NULL AND kaynak_dosya = ? AND belge_no = ? AND (ettn IS NULL OR ? IS NULL)', kaynak_dosya, belge_no, ettn))
+    || null;
+}
+
+/**
+ * Yeniden aktarılan belgenin tarafı. Önceki kaydın tarafı korunur: VKN'si
+ * okunamayan firmaya girilmiş ödemeler ile panelden düzeltilen VKN kaybolmaz.
+ */
+function belgeTarafi(db, alanlar, oncekiId, secenek) {
+  const onceki = oncekiId == null ? null : db.prepare('SELECT id, vkn_tckn, elle_duzeltildi FROM taraflar WHERE id = ?').get(oncekiId);
+  const vkn = alanlar.vkn_tckn ?? null;
+  if (!onceki || (vkn && onceki.vkn_tckn === vkn)) return findOrCreateTaraf(db, alanlar, secenek);
+  if (vkn && !onceki.elle_duzeltildi) {
+    if (onceki.vkn_tckn) return findOrCreateTaraf(db, alanlar, secenek);
+    // VKN bu kez okundu: firma kayıtlıysa ödemeler ona taşınır, değilse aynı kayıt tamamlanır.
+    const kayitli = db.prepare('SELECT id FROM taraflar WHERE vkn_tckn = ?').get(vkn);
+    if (kayitli) db.prepare('UPDATE odemeler SET taraf_id = ? WHERE taraf_id = ?').run(kayitli.id, onceki.id);
+    else db.prepare('UPDATE taraflar SET vkn_tckn = ? WHERE id = ?').run(vkn, onceki.id);
+    return findOrCreateTaraf(db, alanlar, secenek);
+  }
+  const { unvan = null, vergi_dairesi = null, adres = null, eposta = null, telefon = null } = alanlar;
+  db.prepare(`
+    UPDATE taraflar SET
+      unvan = CASE WHEN elle_duzeltildi = 1 OR vkn_tckn IS NOT NULL THEN unvan ELSE COALESCE(:unvan, unvan) END,
+      vergi_dairesi = COALESCE(vergi_dairesi, :vergi_dairesi),
+      adres = COALESCE(adres, :adres),
+      eposta = COALESCE(eposta, :eposta),
+      telefon = COALESCE(telefon, :telefon)
+    WHERE id = :id
+  `).run({ unvan, vergi_dairesi, adres, eposta, telefon, id: onceki.id });
+  return onceki.id;
+}
+
+/** @returns {number} eklenen belgenin id'si; yeniden aktarımda id değişmez */
 function upsertDocument(db, header, items, { tarafiKoru = false } = {}) {
-  const satici_id = findOrCreateTaraf(db, {
+  const saticiAlanlari = {
     unvan: header.satici_unvan,
     vkn_tckn: header.satici_vkn_tckn,
     vergi_dairesi: header.satici_vergi_dairesi,
     adres: header.satici_adres,
     eposta: header.satici_eposta,
     telefon: header.satici_telefon,
-  }, { koru: tarafiKoru });
-  const alici_id = findOrCreateTaraf(db, {
+  };
+  const aliciAlanlari = {
     unvan: header.alici_unvan,
     vkn_tckn: header.alici_vkn_tckn,
     vergi_dairesi: header.alici_vergi_dairesi,
     adres: header.alici_adres,
     eposta: header.alici_eposta,
     telefon: header.alici_telefon,
-  }, { koru: tarafiKoru });
+  };
 
   const insertDoc = db.prepare(`
     INSERT INTO documents (
-      belge_tipi, belge_no, ettn, duzenleme_tarihi, duzenleme_zamani,
+      id, olusturma_tarihi, belge_tipi, belge_no, ettn, duzenleme_tarihi, duzenleme_zamani,
       senaryo, fatura_tipi, satici_id, alici_id,
       mal_hizmet_toplam_tutari, toplam_iskonto, kdv_matrahi, hesaplanan_kdv_toplam, vergiler_dahil_toplam_tutar, odenecek_tutar,
       para_birimi, doviz_kuru, diger_vergiler, tevkifat_tutari, stopaj_tutari, vade_tarihi, irsaliye_nolari, fatura_no,
-      notlar, kaynak_dosya, parse_durumu, parse_notu
+      notlar, kaynak_dosya, dosya_ozeti, dosya_sirasi, parse_durumu, parse_notu
     ) VALUES (
-      :belge_tipi, :belge_no, :ettn, :duzenleme_tarihi, :duzenleme_zamani,
+      :id, COALESCE(:olusturma_tarihi, CURRENT_TIMESTAMP), :belge_tipi, :belge_no, :ettn, :duzenleme_tarihi, :duzenleme_zamani,
       :senaryo, :fatura_tipi, :satici_id, :alici_id,
       :mal_hizmet_toplam_tutari, :toplam_iskonto, :kdv_matrahi, :hesaplanan_kdv_toplam, :vergiler_dahil_toplam_tutar, :odenecek_tutar,
       :para_birimi, :doviz_kuru, :diger_vergiler, :tevkifat_tutari, :stopaj_tutari, :vade_tarihi, :irsaliye_nolari, :fatura_no,
-      :notlar, :kaynak_dosya, :parse_durumu, :parse_notu
+      :notlar, :kaynak_dosya, :dosya_ozeti, :dosya_sirasi, :parse_durumu, :parse_notu
     )
   `);
 
@@ -461,24 +514,25 @@ function upsertDocument(db, header, items, { tarafiKoru = false } = {}) {
 
   db.exec('BEGIN');
   try {
-    // Aynı ETTN varsa sil-yeniden-yaz. DELETE, INSERT ile aynı transaction
+    // Aynı belge varsa sil-yeniden-yaz. DELETE, INSERT ile aynı transaction
     // içinde: insert başarısız olursa eski kayıt da geri gelir.
-    // Elle bağlanan fatura yeni kayda taşınır.
-    let fatura_no = null;
-    if (header.ettn) {
-      fatura_no = db.prepare('SELECT fatura_no FROM documents WHERE ettn = ?').get(header.ettn)?.fatura_no ?? null;
-      db.prepare('DELETE FROM documents WHERE ettn = ?').run(header.ettn);
-    }
+    // Elle bağlanan fatura ve tarafların ödemeleri yeni kayda taşınır.
+    const onceki = oncekiKayit(db, header);
+    const satici_id = belgeTarafi(db, saticiAlanlari, onceki?.satici_id, { koru: tarafiKoru });
+    const alici_id = belgeTarafi(db, aliciAlanlari, onceki?.alici_id, { koru: tarafiKoru });
+    if (onceki) db.prepare('DELETE FROM documents WHERE id = ?').run(onceki.id);
     // Aynı dosya daha önce HATALI olarak kaydedildiyse (ETTN'siz), bu başarılı
     // parse o kaydın yerini alır — mükerrer satır birikmesin. Elle doldurulmuş kayıt silinmez.
     db.prepare("DELETE FROM documents WHERE kaynak_dosya = ? AND parse_durumu = 'HATALI' AND elle_duzeltildi = 0")
       .run(header.kaynak_dosya);
 
     const result = insertDoc.run({
+      id: onceki?.id ?? null,
+      olusturma_tarihi: onceki?.olusturma_tarihi ?? null,
       belge_tipi: header.belge_tipi ?? 'FATURA',
       belge_no: header.belge_no ?? null,
       ettn: header.ettn ?? null,
-      duzenleme_tarihi: header.duzenleme_tarihi ?? null,
+      duzenleme_tarihi: isoTarih(header.duzenleme_tarihi),
       duzenleme_zamani: header.duzenleme_zamani ?? null,
       senaryo: header.senaryo ?? null,
       fatura_tipi: header.fatura_tipi ?? null,
@@ -495,11 +549,13 @@ function upsertDocument(db, header, items, { tarafiKoru = false } = {}) {
       diger_vergiler: header.diger_vergiler ?? null,
       tevkifat_tutari: header.tevkifat_tutari ?? null,
       stopaj_tutari: header.stopaj_tutari ?? null,
-      vade_tarihi: header.vade_tarihi ?? null,
+      vade_tarihi: isoTarih(header.vade_tarihi),
       irsaliye_nolari: header.irsaliye_nolari ?? null,
-      fatura_no,
+      fatura_no: onceki?.fatura_no ?? null,
       notlar: header.notlar ?? null,
       kaynak_dosya: header.kaynak_dosya,
+      dosya_ozeti: header.dosya_ozeti ?? null,
+      dosya_sirasi: header.dosya_ozeti ? header.dosya_sirasi ?? 0 : null,
       parse_durumu: header.parse_durumu ?? 'BASARILI',
       parse_notu: header.parse_notu ?? null,
     });
@@ -520,6 +576,12 @@ function upsertDocument(db, header, items, { tarafiKoru = false } = {}) {
         document_id,
       });
     }
+    // VKN'si sonradan okunan firmanın sahipsiz kalan eski kaydı listede birikmesin.
+    for (const id of onceki ? [onceki.satici_id, onceki.alici_id] : []) {
+      db.prepare(`DELETE FROM taraflar WHERE id = ? AND vkn_tckn IS NULL AND elle_duzeltildi = 0
+        AND NOT EXISTS (SELECT 1 FROM documents WHERE satici_id = taraflar.id OR alici_id = taraflar.id)
+        AND NOT EXISTS (SELECT 1 FROM odemeler WHERE taraf_id = taraflar.id)`).run(id);
+    }
     db.exec('COMMIT');
     return document_id;
   } catch (err) {
@@ -528,23 +590,25 @@ function upsertDocument(db, header, items, { tarafiKoru = false } = {}) {
   }
 }
 
-function saveError(db, kaynak_dosya, mesaj, tip = null) {
+function saveError(db, kaynak_dosya, mesaj, { dosya_ozeti = null, dosya_sirasi = 0, tip = null } = {}) {
   // Dosya adından belge tipini tahmin et; bilinmiyorsa FATURA varsayılan
   const lower = kaynak_dosya.toLowerCase();
   const belge_tipi = tip || (lower.includes('irsaliye') ? 'IRSALIYE' : 'FATURA');
   // Okunamayan dosya panelden elle doldurulduysa o kayıt geçerlidir.
-  const elle = db.prepare('SELECT id FROM documents WHERE kaynak_dosya = ? AND elle_duzeltildi = 1 AND ettn IS NULL').get(kaynak_dosya);
+  const elle = db.prepare(`SELECT id FROM documents WHERE elle_duzeltildi = 1
+    AND ((dosya_ozeti = ? AND dosya_sirasi = ?) OR (dosya_ozeti IS NULL AND kaynak_dosya = ? AND (ettn IS NULL OR parse_durumu = 'HATALI')))`)
+    .get(dosya_ozeti, dosya_sirasi, kaynak_dosya);
   if (elle) return elle.id;
   db.exec('BEGIN');
   try {
     // Aynı dosyanın önceki HATALI kaydı varsa yenisiyle değiştir (tekrar
     // ingest'te mükerrer HATALI satırları birikmesin)
-    db.prepare("DELETE FROM documents WHERE kaynak_dosya = ? AND parse_durumu = 'HATALI'")
-      .run(kaynak_dosya);
+    db.prepare("DELETE FROM documents WHERE (kaynak_dosya = ? OR dosya_ozeti = ?) AND parse_durumu = 'HATALI' AND elle_duzeltildi = 0")
+      .run(kaynak_dosya, dosya_ozeti);
     const sonuc = db.prepare(`
-      INSERT INTO documents (belge_tipi, kaynak_dosya, parse_durumu, parse_notu)
-      VALUES (?, ?, 'HATALI', ?)
-    `).run(belge_tipi, kaynak_dosya, mesaj);
+      INSERT INTO documents (belge_tipi, kaynak_dosya, dosya_ozeti, dosya_sirasi, parse_durumu, parse_notu)
+      VALUES (?, ?, ?, ?, 'HATALI', ?)
+    `).run(belge_tipi, kaynak_dosya, dosya_ozeti, dosya_ozeti ? dosya_sirasi : null, mesaj);
     db.exec('COMMIT');
     return Number(sonuc.lastInsertRowid);
   } catch (err) {

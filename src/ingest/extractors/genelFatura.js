@@ -10,7 +10,7 @@
 // başlık yazımı değişse de sonuç değişmez. Başlık alanları eş anlamlı etiket
 // kümeleriyle okunur.
 
-const { parseTrDate } = require('../donustur');
+const { parseTrDate, isoTarih } = require('../donustur');
 const { paraKodu } = require('../ekAlanlar');
 const { hesaplaTutarlar, KDV_ORANLARI, yasalOran, yuvarla } = require('../tutarHesap');
 const { tarafBilgileri } = require('./gibStandartFatura');
@@ -669,7 +669,7 @@ function cevredenTarih(lines, irsaliye) {
 
 function tarihCevir(ham) {
   if (!ham) return null;
-  return /^\d{4}-/.test(ham) ? ham : parseTrDate(ham);
+  return isoTarih(ham) ?? parseTrDate(ham);
 }
 
 const ALICI_ETIKETI = '(?:SAYIN|Say[ıi]n|ALICI(?: B[İI]LG[İI]LER[İI])?|Al[ıi]c[ıi](?: Bilgileri)?|M[ÜU][ŞS]TER[İI](?: B[İI]LG[İI]LER[İI])?|M[üu][şs]teri(?: Bilgileri)?|Bill To)';

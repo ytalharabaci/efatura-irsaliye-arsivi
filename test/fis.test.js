@@ -179,6 +179,17 @@ test('anahtar yoksa istek atılmaz; fotoğraf elle girilmek üzere kaydolur', as
   assert.equal((await al(`/api/documents/${json.document_id}`)).pdf_var, true);
 });
 
+test('aynı fotoğraf yeniden yüklenince ikinci kayıt açılmaz, elle düzeltme korunur', async () => {
+  yanitlar = [fis(), fis(), fis()];
+  const ilk = (await yukle('fis.jpg')).json;
+  assert.equal((await yukle('kopya.jpg')).json.document_id, ilk.document_id);
+  db.prepare("UPDATE documents SET belge_no = 'ELLE', elle_duzeltildi = 1 WHERE id = ?").run(ilk.document_id);
+  const son = (await yukle('fis.jpg')).json;
+  assert.equal(son.durum, 'KORUNDU');
+  assert.equal(son.belge_no, 'ELLE');
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM documents').get().n, 1);
+});
+
 test('model kotası dolunca yedek model denenir; fiş olmayan fotoğraf reddedilir', async () => {
   yanitlar = [{ durum: 429, metin: '{"error":{"message":"PerDay"}}' }, fis({ tur: 'DIGER' })];
   const { json } = await yukle('manzara.jpg');
@@ -229,7 +240,7 @@ test('KDV: fiş alışa girer; kart slibi girmez, yinelenen ve kendi fişimiz bi
   const ayar = (firma_vkn) => fetch(`${base}/api/ayarlar`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ firma_vkn }) });
   await ayar(BIZ);
   yanitlar = [fis(), fis(), fis({ saat: '18:30' }), fis({ tur: 'SLIP', kalemler: [], kdv_toplam: null })];
-  for (const ad of ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg']) await yukle(ad);
+  for (const ad of ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg']) await yukle(ad, Buffer.concat([JPG, Buffer.from(ad)]));
   const kdv = await al('/api/kdv');
   assert.equal(kdv.toplam.alis.adet, 2, 'aynı numaralı ama başka saatteki fiş ayrıdır');
   assert.equal(kdv.toplam.indirilecek, 40.4);

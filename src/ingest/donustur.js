@@ -6,7 +6,8 @@ const CURRENCY_SUFFIX_RE = /(?:TL|TRY|USD|EUR|GBP|₺|\$|€)$/i;
  * Türkçe sayı formatını (15.000,00) JS float'a çevirir.
  * Binlik ayraç: nokta, ondalık ayraç: virgül. Virgül yoksa noktanın rolü
  * basamak düzeninden çıkarılır: "15.000" / "1.250.000" binlik ayraçtır,
- * "85.5" / "0.21" gibi 3 basamaklı grup oluşturmayan nokta ondalıktır.
+ * "85.5" / "0.21" gibi 3 basamaklı grup oluşturmayan ya da "0.125" gibi
+ * sıfırla başlayan sayıda nokta ondalıktır.
  */
 function parseTrNumber(str) {
   if (str == null) return null;
@@ -17,7 +18,7 @@ function parseTrNumber(str) {
 
   if (cleaned.includes(',')) {
     cleaned = cleaned.replace(/\./g, '').replace(',', '.');
-  } else if (cleaned.includes('.') && !/^-?\d{1,3}(?:\.\d{3})+$/.test(cleaned)) {
+  } else if (cleaned.includes('.') && !/^-?[1-9]\d{0,2}(?:\.\d{3})+$/.test(cleaned)) {
     // Ondalık nokta: olduğu gibi bırak
   } else {
     cleaned = cleaned.replace(/\./g, '');
@@ -52,6 +53,14 @@ function parseTrDate(str) {
   const d = new Date(Date.UTC(yil, ay - 1, gun));
   if (d.getUTCFullYear() !== yil || d.getUTCMonth() !== ay - 1 || d.getUTCDate() !== gun) return null;
   return `${yil}-${String(ay).padStart(2, '0')}-${String(gun).padStart(2, '0')}`;
+}
+
+/** YYYY-AA-GG biçiminde ve takvimde var olan tarihi olduğu gibi, diğerlerini null döndürür. */
+function isoTarih(v) {
+  const s = String(v ?? '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s ? s : null;
 }
 
 /** GİB 10 haneli vergi kimlik numarası kontrol basamağı doğrulaması. */
@@ -95,6 +104,7 @@ module.exports = {
   parseTrNumber,
   parseTrPercent,
   parseTrDate,
+  isoTarih,
   isValidVkn,
   isValidTckn,
   isValidVknTckn,

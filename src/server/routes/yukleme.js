@@ -63,11 +63,10 @@ router.post('/', hamDosya, async (req, res, next) => {
     const sonuc = await (resim ? ingestFotograf : ingestPdf)(db, hedef, kaynak_dosya, {
       elleDuzeltileniEz: req.query.uzerine_yaz === '1',
     });
-    // Hiçbir kayıt bu kopyaya bağlanmadıysa az önce yazılan dosya artık gereksiz.
-    if (sonuc.durum === 'KORUNDU' && sonuc.belgeler.every((b) => b.durum === 'KORUNDU')) fs.unlinkSync(hedef);
-
     // Aynı fatura yeniden yüklendiyse eski kopyanın PDF'i sahipsiz kalır.
     const kalan = new Set(kaynaklar());
+    // Hiçbir kayıt bu kopyaya bağlanmadıysa az önce yazılan dosya artık gereksiz.
+    if (!kalan.has(kaynak_dosya)) fs.unlinkSync(hedef);
     for (const k of oncekiler) if (!kalan.has(k)) sahipsizPdfiTasi(db, k);
 
     res.status(['HATALI', 'TANINMAYAN'].includes(sonuc.durum) ? 422 : 200).json({

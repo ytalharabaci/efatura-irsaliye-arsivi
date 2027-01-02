@@ -5,6 +5,24 @@ Bu projedeki dikkate değer değişiklikler bu dosyada belgelenir.
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına,
 sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [1.10.1] - 2027-01-02
+
+### Düzeltildi
+
+- Aynı PDF ya da fiş fotoğrafı yeniden aktarılınca (ör. günlük aktarım görevi):
+  - VKN'si okunamayan firma her seferinde yeniden açılıyor, girilen ödeme faturasından ayrı kalıyordu.
+  - Panelden düzeltilen VKN ve unvan eski haline dönüyordu.
+  - ETTN'si okunamayan belge arşive yeniden ekleniyordu.
+  - Okunamayan belge elle doldurulup ETTN'si de girildiyse siliniyordu.
+  - Belgenin numarası değiştiği için açık bağlantısı bozuluyordu.
+- Cari: avans ödemesi ertesi gün "vadesi geçmiş" görünüyordu.
+- Takvimde olmayan tarih (ör. 2026-13-01) Cari ekranının açılmasını engelliyordu; artık kaydedilmiyor.
+- Noktayla yazılmış `0.125` gibi sayılar 125 okunuyordu.
+
+### Kaldırıldı
+
+- Doğruluk ölçümünün zaten karşılaştırdığı alanları tek tek yineleyen 38 test.
+
 ## [1.10.0] - 2027-01-01
 
 ### Eklendi

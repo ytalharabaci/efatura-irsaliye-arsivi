@@ -63,6 +63,12 @@ test('parseTrNumber: döviz sonekleri ve ondalık nokta sezgisi', () => {
   assert.equal(parseTrNumber('0.21'), 0.21);
 });
 
+test('parseTrNumber: sıfırla başlayan noktalı sayı ondalıktır, binlik değil', () => {
+  assert.equal(parseTrNumber('0.125'), 0.125);
+  assert.equal(parseTrNumber('-0.500'), -0.5);
+  assert.equal(parseTrNumber('1.250'), 1250);
+});
+
 test('isValidVkn / isValidTckn: kontrol basamakları', () => {
   const { isValidVkn, isValidTckn, isValidVknTckn, isUuid } = require('../src/ingest/donustur');
   assert.equal(isValidVkn('1234567890'), true);
